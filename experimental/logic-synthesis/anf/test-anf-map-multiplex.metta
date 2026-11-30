@@ -34,7 +34,7 @@
 ;; Width of the address (i.e. number of address bits).  The number of
 ;; inputs, and therefore the number of bits of a domain point, is
 ;; (M) = N + 2^N.
-(= (N) 2)
+(= (N) 1)
 
 ;; Number of inputs of the multiplexer, and number of bits of a domain
 ;; point.
@@ -60,8 +60,8 @@
 ;; (enableTabling) disabled the same N=1 search did not finish in a
 ;; minute, while with it enabled the answer is found in under a second.
 ;;
-(= (SIZE) 50)
-(= (DEPTH) 8)
+(= (SIZE) 9)
+(= (DEPTH) 4)
 
 ;; Enable tabling
 (= (enableTabling) True)
