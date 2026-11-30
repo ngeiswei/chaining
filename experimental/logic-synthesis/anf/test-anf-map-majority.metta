@@ -18,7 +18,7 @@
 
 ;; Number of input features (i.e. bits).  Features are named f1, f2,
 ;; ..., fN, and the domain is {0, 1, ..., 2^N - 1}.
-(= (N) 5)
+(= (N) 4)
 
 ;; Search budget.  Reasonable choices, with the majority expression bc
 ;; finds:
@@ -43,8 +43,8 @@
 ;;
 ;;   - TODO: try on bigger machine.
 ;;
-(= (SIZE) 80)
-(= (DEPTH) 10)
+(= (SIZE) 31)
+(= (DEPTH) 7)
 
 ;; Enable tabling
 (= (enableTabling) True)
