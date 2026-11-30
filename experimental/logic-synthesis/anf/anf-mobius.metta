@@ -1,0 +1,112 @@
+;; Infer formula in ANF matching a particular truth table using the
+;; Möbius transform.
+
+;; Disable co-unification
+!(translatePredicate (set_prolog_flag occurs_check True))
+
+;; Import anf.metta
+!(import! &self ./anf.metta)
+
+;; List
+(: List (-> $a Type))
+(: Nil (List $a))
+(: Cons (-> $a (List $a) (List $a)))
+
+;; List.map
+(: List.map (-> (-> $a $b) (List $a) (List $b)))
+(= (List.map $f Nil) Nil)
+(= (List.map $f (Cons $x $xs)) (Cons ($f $x) (List.map $f $xs)))
+
+;; List.zipWith
+(: List.zipWith (-> (-> $a $b $c) (List $a) (List $b) (List $c)))
+(= (List.map $f Nil Nil) Nil)
+(= (List.map $f (Cons $x $xs) (Cons $y $ys))
+   (Cons ($f $x $y) (List.zipWith $f $xs) (List.zipWith $f $ys)))
+
+;; XOR evaluator
+(= (xor-eval ⊥ ⊥) ⊤)
+(= (xor-eval ⊥ ⊤) ⊥)
+(= (xor-eval ⊤ ⊥) ⊥)
+(= (xor-eval ⊤ ⊤) ⊥)
+
+;; Concatenate two formulae $f and $g in ANF into a formula in ANF,
+;; assuming both $f and $g have distinct cubes.  Also, the order in
+;; which cubes appear in the disjoint sum must follow the
+;; standard-order comparison @<.  The empty ANF, ε, is treated as a
+;; pseudo neutral element, in the sense that concatenating any formula
+;; $f with ε results into $f, but concatenating ε with itself results
+;; into 𝔽.
+(= (anf-concat $f $g)
+   TODO)
+
+;; Implement Möbius transform with a recursive algorithm, for now
+;; hardcoded for arity 3.
+;;
+;; The truth table is represented in the following format
+;;
+;; (≗ map (Cons 0 ... (Cons 7 Nil)) (Cons o₀ ... (Cons o₇ Nil)))
+;;
+;; and the algorithm directly outputs a formula in ANF.
+;;
+;; For instance calling anf-mobius on a function described by the
+;; truth table
+;;
+;; [1, 0, 1, 1, 0, 1, 1, 0]
+;;
+;; assuming variables x₁, x₂ and x₃, where x₁ encodes the most
+;; significant bit and x₃ encodes the least significant bit, will look
+;; like:
+;;
+;; (anf-mobius
+;;  (≗ map
+;;     (Cons 0 (Cons 1 (Cons 2 (Cons 3 (Cons 4 (Cons 5 (Cons 6 (Cons 7 Nil))))))))
+;;     (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ (Cons ⊥ Nil))))))))))
+;;
+;; and return
+;;
+;; (⊻ 𝕋 (⊻ x₁ (⊻ x₃ (⊻ (∧ x₁ x₂) (⊻ (∧ x₂ x₃) (∧ x₁ (∧ x₂ x₃)))))))
+;;
+;; where ⊻ is XOR, or a disjoint sum.
+;;
+;; Additionally, ε corresponds to the empty ANF formula, or empty
+;; cube.  Beware that ε is not semantically equivalent to 𝕋, it rather
+;; means that the corresponding cube is absent from the ANF
+;; representation.
+
+;; Base cases (hardwired for arity 3)
+(= (anf-mobius (≗ map (Cons 0 Nil) (Cons ⊥ Nil))) 𝔽)
+(= (anf-mobius (≗ map (Cons 0 Nil) (Cons ⊤ Nil))) 𝕋)
+(= (anf-mobius (≗ map (Cons 1 Nil) (Cons ⊥ Nil))) (⊻ x₁ 𝕋))
+(= (anf-mobius (≗ map (Cons 1 Nil) (Cons ⊤ Nil))) x₁)
+(= (anf-mobius (≗ map (Cons 2 Nil) (Cons ⊥ Nil))) (⊻ x₂ 𝕋))
+(= (anf-mobius (≗ map (Cons 2 Nil) (Cons ⊤ Nil))) x₂)
+(= (anf-mobius (≗ map (Cons 3 Nil) (Cons ⊥ Nil))) (⊻ 𝕋 (∧ x₁ x₂)))
+(= (anf-mobius (≗ map (Cons 3 Nil) (Cons ⊤ Nil))) (∧ x₁ x₂))
+(= (anf-mobius (≗ map (Cons 4 Nil) (Cons ⊥ Nil))) (⊻ x₃ 𝕋))
+(= (anf-mobius (≗ map (Cons 4 Nil) (Cons ⊤ Nil))) x₃)
+(= (anf-mobius (≗ map (Cons 5 Nil) (Cons ⊥ Nil))) (⊻ 𝕋 (∧ x₁ x₃)))
+(= (anf-mobius (≗ map (Cons 5 Nil) (Cons ⊤ Nil))) (∧ x₁ x₃))
+(= (anf-mobius (≗ map (Cons 6 Nil) (Cons ⊥ Nil))) (⊻ 𝕋 (∧ x₂ x₃)))
+(= (anf-mobius (≗ map (Cons 6 Nil) (Cons ⊤ Nil))) (∧ x₂ x₃))
+(= (anf-mobius (≗ map (Cons 7 Nil) (Cons ⊥ Nil))) (⊻ 𝕋 (∧ x₁ (∧ x₂ x₃))))
+(= (anf-mobius (≗ map (Cons 7 Nil) (Cons ⊤ Nil))) (∧ x₁ (∧ x₂ x₃)))
+
+;; Recursive steps (hardwired for arity 3)
+(= (anf-mobius
+    (≗ map
+       (Cons $i₀ (Cons $i₁ (Cons $i₂ (Cons $i₃ (Cons $i₄ (Cons $i₅ (Cons $i₆ (Cons $i₇ Nil))))))))
+       (Cons $o₀ (Cons $o₁ (Cons $o₂ (Cons $o₃ (Cons $o₄ (Cons $o₅ (Cons $o₆ (Cons $o₇ Nil))))))))))
+   (let* (;; Recurse on first half
+          ($anf₀ (anf-mobius
+                  (≗ map
+                     (Cons $i₀ (Cons $i₁ (Cons $i₂ (Cons $i₃ Nil))))
+                     (Cons $o₀ (Cons $o₁ (Cons $o₂ (Cons $o₃ Nil)))))))
+          ;; Recurse on second half
+          ($anf₁ (anf-mobius
+                  (≗ map
+                     (Cons $i₄ (Cons $i₅ (Cons $i₆ (Cons $i₇ Nil))))
+                     (List.zipWith xor-eval
+                                   (Cons $o₀ (Cons $o₁ (Cons $o₂ (Cons $o₃ Nil))))
+                                   (Cons $o₄ (Cons $o₅ (Cons $o₆ (Cons $o₇ Nil)))))))))
+     ;; NEXT: concatenate $anf₀ and $anf₁
+     (anf-concat $anf₀ $anf₁)))
