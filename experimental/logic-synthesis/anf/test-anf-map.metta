@@ -108,6 +108,7 @@
      (: (ee fᵢₒ tet) (≗ map (⊻ f 𝕋)
                         (Cons 0 (Cons 1 Nil))
                         (Cons ⊤ (Cons ⊥ Nil))))))
+
 ;;;;;;;;;;;;;;;;;;;;;;
 ;; Binary synthesis ;;
 ;;;;;;;;;;;;;;;;;;;;;;
