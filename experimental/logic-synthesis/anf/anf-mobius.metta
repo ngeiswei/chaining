@@ -138,3 +138,43 @@
                                    (Cons $o₄ (Cons $o₅ (Cons $o₆ (Cons $o₇ Nil)))))))))
      ;; Concatenate $anf₀ and $anf₁
      (anf-concat $anf₀ $anf₁)))
+
+;; Four inputs/outputs
+(= (anf-mobius
+    (≗ map
+       (Cons $i₀ (Cons $i₁ (Cons $i₂ (Cons $i₃ Nil))))
+       (Cons $o₀ (Cons $o₁ (Cons $o₂ (Cons $o₃ Nil))))))
+   (let* (;; Recurse on first half
+          ($anf₀ (anf-mobius
+                  (≗ map
+                     (Cons $i₀ (Cons $i₁ Nil))
+                     (Cons $o₀ (Cons $o₁ Nil)))))
+          ;; Recurse on second half
+          ($anf₁ (anf-mobius
+                  (≗ map
+                     (Cons $i₂ (Cons $i₃ Nil))
+                     (List.zipWith xor-eval
+                                   (Cons $o₀ (Cons $o₁ Nil))
+                                   (Cons $o₂ (Cons $o₃ Nil)))))))
+     ;; Concatenate $anf₀ and $anf₁
+     (anf-concat $anf₀ $anf₁)))
+
+;; Two inputs/outputs
+(= (anf-mobius
+    (≗ map
+       (Cons $i₀ (Cons $i₁ Nil))
+       (Cons $o₀ (Cons $o₁ Nil))))
+   (let* (;; Recurse on first half
+          ($anf₀ (anf-mobius
+                  (≗ map
+                     (Cons $i₀ Nil)
+                     (Cons $o₀ Nil))))
+          ;; Recurse on second half
+          ($anf₁ (anf-mobius
+                  (≗ map
+                     (Cons $i₁ Nil)
+                     (List.zipWith xor-eval
+                                   (Cons $o₀ Nil)
+                                   (Cons $o₁ Nil))))))
+     ;; Concatenate $anf₀ and $anf₁
+     (anf-concat $anf₀ $anf₁)))
