@@ -110,4 +110,58 @@ precisely indicate that:
 
 ## Representing truth table as map
 
-NEXT
+Instead of one `(≗ $pred x y)` atom per data point, the whole truth
+table is a single atom `(≗ map $pred $xs $ys)`, and the backward
+chainer reasons about that atom directly.  `map` is only a label, not a
+function: it holds the two lists under one head so that a premise can
+be handed a *partially determined* output list.  For
+
+```
+(≗ map (∧ $f $g) $xs $ys)
+```
+
+the first premise only needs its outputs to be `⊤` where the target is
+`⊤`, and the second is then pinned to `⊥` wherever the first is `⊤`;
+everything else is left a variable.  So each level of the search prunes
+on the outputs it already knows, rather than enumerating candidates and
+confronting them to the truth table afterwards.
+
+1. [anf-map.metta](anf-map.metta) — `bc`, the backward chainer (size and
+   depth budget, returns the remaining budget) with rules `ce`
+   (conjunction) and `ee` (exclusive disjunction); the six list
+   rewritings behind them: `co2i1`/`co2i2` (conjunction output→input),
+   `eo2i1`/`eo2i2` (exclusive output→input), `ci2o`/`ei2o`
+   (input→output).  ANF well-formedness is checked for free, outside
+   the budget.
+2. [test-anf-map.metta](test-anf-map.metta) — unit tests for the six
+   rewritings, then nullary, unary and binary synthesis.  18 tests,
+   0.6 s.
+3. [test-anf-map-parity.metta](test-anf-map-parity.metta) — benchmark:
+   the parity bit of the `N` features (`N` cubes in the answer).
+   Driven by `(N)` and `SIZE`/`DEPTH`, prints the ANF found.
+4. [test-anf-map-disjunction.metta](test-anf-map-disjunction.metta) —
+   benchmark: the disjunction of the `N` features (`2^N − 1` cubes).
+   Driven by `(N)` and `SIZE`/`DEPTH`, prints the ANF found.
+5. [test-anf-map-majority.metta](test-anf-map-majority.metta) —
+   benchmark: the majority of the `N` features.  Driven by `(N)` and
+   `SIZE`/`DEPTH`, prints the ANF found.
+6. [test-anf-map-multiplex.metta](test-anf-map-multiplex.metta) —
+   benchmark: a `2^N`-to-1 multiplexer, that is `N` address bits and
+   `2^N` data wires.  Driven by `(N)` and `SIZE`/`DEPTH`, prints the
+   ANF found.
+
+| Benchmark | `N` | Wall time | Answer |
+|---|---|---|---|
+| parity | 4 | 0.8 s | `(⊻ f1 (⊻ f2 (⊻ f3 (⊻ f4 𝕋))))` |
+| disjunction | 3 | 1.1 s | 7 cubes |
+| majority | 4 | 13 s | 5 cubes |
+| multiplex | 1 | 0.8 s | `(⊻ f2 (⊻ (∧ f1 f2) (∧ f1 f3)))` |
+
+Take-aways:
+
+- Unlike the previous section, tabling is essential here: multiplex at
+  `N=1` does not finish in a minute without `lib_tabling` and takes
+  under a second with it.
+- Even though it is much faster than [anf-prod.metta](anf-prod.metta)
+  it is still much slower than the optimal algorithm, the Möbius
+  transform, see below.
