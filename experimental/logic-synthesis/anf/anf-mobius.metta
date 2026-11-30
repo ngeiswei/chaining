@@ -29,9 +29,8 @@
 (= (xor-eval ⊤ ⊥) ⊤)
 (= (xor-eval ⊤ ⊤) ⊥)
 
-;; Concatenate two formulae $f and $g in ANF into a formula in ANF,
-;; assuming both $f and $g have distinct cubes.  Also, the order in
-;; which cubes appear in the disjoint sum must follow the
+;; Concatenate two formulae $f and $g in ANF into a formula in ANF.
+;; The order in which cubes appear in the disjoint sum must follow the
 ;; standard-order comparison @<.
 ;;
 ;; 𝔽 (the ANF with no cube at all) is the neutral element: concatenating
