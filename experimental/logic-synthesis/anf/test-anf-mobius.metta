@@ -1,14 +1,17 @@
 ;; Unit tests for anf-mobius.metta
 
+;; Import anf-mobius.metta
+!(import! &self ./anf-mobius.metta)
+
 ;; Test anf-concat
 !(test
-  (anf-concat ε ε)
+  (anf-concat 𝔽 𝔽)
   𝔽)
 !(test
-  (anf-concat 𝕋 ε)
+  (anf-concat 𝕋 𝔽)
   𝕋)
 !(test
-  (anf-concat ε x₁)
+  (anf-concat 𝔽 x₁)
   x₁)
 !(test
   (anf-concat 𝕋 x₁)

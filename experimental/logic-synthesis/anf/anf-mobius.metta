@@ -7,20 +7,20 @@
 ;; Import anf.metta
 !(import! &self ./anf.metta)
 
-;; List
-(: List (-> $a Type))
-(: Nil (List $a))
-(: Cons (-> $a (List $a) (List $a)))
+;; ;; List
+;; (: List (-> $a Type))
+;; (: Nil (List $a))
+;; (: Cons (-> $a (List $a) (List $a)))
 
 ;; List.map
-(: List.map (-> (-> $a $b) (List $a) (List $b)))
+;; (: List.map (-> (-> $a $b) (List $a) (List $b)))
 (= (List.map $f Nil) Nil)
 (= (List.map $f (Cons $x $xs)) (Cons ($f $x) (List.map $f $xs)))
 
 ;; List.zipWith
-(: List.zipWith (-> (-> $a $b $c) (List $a) (List $b) (List $c)))
-(= (List.map $f Nil Nil) Nil)
-(= (List.map $f (Cons $x $xs) (Cons $y $ys))
+;; (: List.zipWith (-> (-> $a $b $c) (List $a) (List $b) (List $c)))
+(= (List.zipWith $f Nil Nil) Nil)
+(= (List.zipWith $f (Cons $x $xs) (Cons $y $ys))
    (Cons ($f $x $y) (List.zipWith $f $xs) (List.zipWith $f $ys)))
 
 ;; XOR evaluator
@@ -32,12 +32,41 @@
 ;; Concatenate two formulae $f and $g in ANF into a formula in ANF,
 ;; assuming both $f and $g have distinct cubes.  Also, the order in
 ;; which cubes appear in the disjoint sum must follow the
-;; standard-order comparison @<.  The empty ANF, ε, is treated as a
-;; pseudo neutral element, in the sense that concatenating any formula
-;; $f with ε results into $f, but concatenating ε with itself results
-;; into 𝔽.
+;; standard-order comparison @<.
+;;
+;; 𝔽 (the ANF with no cube at all) is the neutral element: concatenating
+;; any formula $f with 𝔽 results into $f, and concatenating 𝔽 with
+;; itself results into 𝔽.  So (Formula, anf-concat, 𝔽) behaves as an
+;; elementary abelian 2-group: 𝔽 is the identity and every formula is
+;; its own inverse, i.e. (anf-concat $f $f) = 𝔽.
 (= (anf-concat $f $g)
-   TODO)
+   (let* (;; 𝔽 is the empty formula.
+          ($fNull (== $f 𝔽))
+          ($gNull (== $g 𝔽)))
+     (if $fNull
+         ;; 𝔽 ⊻ 𝔽 = 𝔽, 𝔽 ⊻ $g = $g
+         (if $gNull 𝔽 $g)
+         (if $gNull
+             ;; $f ⊻ 𝔽 = $f
+             $f
+             ;; Both operands have at least one cube.  Split each into
+             ;; its first cube and the rest.  A lone cube (which may
+             ;; itself be a conjunction, hence the test on ⊻ rather
+             ;; than on is-expr) has 𝔽 as rest.
+             (let* (($cf (if (isExclusiveDisjunction $f) (getFstArg $f) $f))
+                    ($rf (if (isExclusiveDisjunction $f) (getSndArg $f) 𝔽))
+                    ($cg (if (isExclusiveDisjunction $g) (getFstArg $g) $g))
+                    ($rg (if (isExclusiveDisjunction $g) (getSndArg $g) 𝔽)))
+               (if (== $cf $cg)
+                   ;; Same cube on both sides: x ⊻ x = 0, drop it.
+                   (anf-concat $rf $rg)
+                   (if (@< $cf $cg)
+                       ;; $cf is the smallest cube, emit it first.
+                       (let* (($r (anf-concat $rf $g)))
+                         (if (== $r 𝔽) $cf (⊻ $cf $r)))
+                       ;; $cg is the smallest cube, emit it first.
+                       (let* (($r (anf-concat $f $rg)))
+                         (if (== $r 𝔽) $cg (⊻ $cg $r))))))))))
 
 ;; Implement Möbius transform with a recursive algorithm, for now
 ;; hardcoded for arity 3.
