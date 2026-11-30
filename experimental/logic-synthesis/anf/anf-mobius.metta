@@ -93,31 +93,30 @@
 ;;
 ;; and return
 ;;
-;; (⊻ 𝕋 (⊻ x₁ (⊻ x₃ (⊻ (∧ x₁ x₂) (⊻ (∧ x₂ x₃) (∧ x₁ (∧ x₂ x₃)))))))
+;; (⊻ x₁ (⊻ x₃ (⊻ 𝕋 (⊻ (∧ x₁ x₂) (⊻ (∧ x₂ x₃) (∧ x₁ (∧ x₂ x₃)))))))
 ;;
 ;; where ⊻ is XOR, or a disjoint sum.
 ;;
-;; Additionally, ε corresponds to the empty ANF formula, or empty
-;; cube.  Beware that ε is not semantically equivalent to 𝕋, it rather
-;; means that the corresponding cube is absent from the ANF
-;; representation.
+;; Note that 𝔽 can be understood as the empty ANF formula, or empty
+;; cube in the sense that the corresponding cube is absent from the
+;; ANF representation.
 
 ;; Base cases (hardwired for arity 3)
 (= (anf-mobius (≗ map (Cons 0 Nil) (Cons ⊥ Nil))) 𝔽)
 (= (anf-mobius (≗ map (Cons 0 Nil) (Cons ⊤ Nil))) 𝕋)
-(= (anf-mobius (≗ map (Cons 1 Nil) (Cons ⊥ Nil))) (⊻ x₁ 𝕋))
+(= (anf-mobius (≗ map (Cons 1 Nil) (Cons ⊥ Nil))) 𝔽)
 (= (anf-mobius (≗ map (Cons 1 Nil) (Cons ⊤ Nil))) x₁)
-(= (anf-mobius (≗ map (Cons 2 Nil) (Cons ⊥ Nil))) (⊻ x₂ 𝕋))
+(= (anf-mobius (≗ map (Cons 2 Nil) (Cons ⊥ Nil))) 𝔽)
 (= (anf-mobius (≗ map (Cons 2 Nil) (Cons ⊤ Nil))) x₂)
-(= (anf-mobius (≗ map (Cons 3 Nil) (Cons ⊥ Nil))) (⊻ 𝕋 (∧ x₁ x₂)))
+(= (anf-mobius (≗ map (Cons 3 Nil) (Cons ⊥ Nil))) 𝔽)
 (= (anf-mobius (≗ map (Cons 3 Nil) (Cons ⊤ Nil))) (∧ x₁ x₂))
-(= (anf-mobius (≗ map (Cons 4 Nil) (Cons ⊥ Nil))) (⊻ x₃ 𝕋))
+(= (anf-mobius (≗ map (Cons 4 Nil) (Cons ⊥ Nil))) 𝔽)
 (= (anf-mobius (≗ map (Cons 4 Nil) (Cons ⊤ Nil))) x₃)
-(= (anf-mobius (≗ map (Cons 5 Nil) (Cons ⊥ Nil))) (⊻ 𝕋 (∧ x₁ x₃)))
+(= (anf-mobius (≗ map (Cons 5 Nil) (Cons ⊥ Nil))) 𝔽)
 (= (anf-mobius (≗ map (Cons 5 Nil) (Cons ⊤ Nil))) (∧ x₁ x₃))
-(= (anf-mobius (≗ map (Cons 6 Nil) (Cons ⊥ Nil))) (⊻ 𝕋 (∧ x₂ x₃)))
+(= (anf-mobius (≗ map (Cons 6 Nil) (Cons ⊥ Nil))) 𝔽)
 (= (anf-mobius (≗ map (Cons 6 Nil) (Cons ⊤ Nil))) (∧ x₂ x₃))
-(= (anf-mobius (≗ map (Cons 7 Nil) (Cons ⊥ Nil))) (⊻ 𝕋 (∧ x₁ (∧ x₂ x₃))))
+(= (anf-mobius (≗ map (Cons 7 Nil) (Cons ⊥ Nil))) 𝔽)
 (= (anf-mobius (≗ map (Cons 7 Nil) (Cons ⊤ Nil))) (∧ x₁ (∧ x₂ x₃)))
 
 ;; Recursive steps (hardwired for arity 3)
@@ -137,5 +136,5 @@
                      (List.zipWith xor-eval
                                    (Cons $o₀ (Cons $o₁ (Cons $o₂ (Cons $o₃ Nil))))
                                    (Cons $o₄ (Cons $o₅ (Cons $o₆ (Cons $o₇ Nil)))))))))
-     ;; NEXT: concatenate $anf₀ and $anf₁
+     ;; Concatenate $anf₀ and $anf₁
      (anf-concat $anf₀ $anf₁)))
