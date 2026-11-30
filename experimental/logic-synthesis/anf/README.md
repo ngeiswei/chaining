@@ -165,3 +165,81 @@ Take-aways:
 - Even though it is much faster than [anf-prod.metta](anf-prod.metta)
   it is still much slower than the optimal algorithm, the Möbius
   transform, see below.
+
+## Representing truth table as map, using the Möbius transform
+
+In these experiments we compute the ANF of the complete truth table
+via the Möbius transform instead of searching for it via an explicit
+form of reasoning.  The Möbius transform is implemented in
+[anf-mobius.metta](anf-mobius.metta) as a plain recursive function
+resting on
+
+```
+f = f₀ ⊕ x·(f₀ ⊕ f₁)      hence      F(t) = F(t_even) ⊎ F(t_odd ⊕ t_even)
+```
+
+that is: split the table along the least significant index bit, recurse
+on the even entries and on the odd entries XORed with the even ones, and
+merge the two answers in `@<` order, cancelling the cubes that appear on
+both sides (`anf-concat`).  The base case is a one-point table, whose
+only possible cube is the one its index selects (`anf-cube`).  Each level
+halves the table, so the whole transform costs Θ(N·2^N) XORs.
+
+Four test files mirror the four problems, each driven by `(N)` alone:
+[parity](test-anf-mobius-parity.metta),
+[disjunction](test-anf-mobius-disjunction.metta),
+[majority](test-anf-mobius-majority.metta) and
+[multiplex](test-anf-mobius-multiplex.metta) (address width `N`, hence
+`M = N + 2^N` inputs).  Solver time is in ms, measured around the
+solver call alone, PeTTa's start-up and the construction of the truth
+table excluded; `anf-map` is given the budget its file documents for
+that `N`.
+
+| Problem | `N` | `anf-map` | `anf-mobius` |
+|---|---|---|---|
+| parity | 1 | 0.27 | 0.13 |
+| parity | 2 | 0.89 | 0.10 |
+| parity | 3 | 4.84 | 0.18 |
+| parity | 4 | 36.35 | 0.30 |
+| parity | 5 | — | 0.50 |
+| parity | 6 | — | 0.73 |
+| parity | 7 | — | 2.69 |
+| parity | 8 | — | 6.18 |
+| disjunction | 1 | 0.08 | 0.12 |
+| disjunction | 2 | 2.19 | 0.11 |
+| disjunction | 3 | 362.74 | 0.32 |
+| disjunction | 4 | — | 1.00 |
+| disjunction | 5 | — | 2.57 |
+| disjunction | 6 | — | 9.04 |
+| disjunction | 7 | — | 28.85 |
+| disjunction | 8 | — | 73.22 |
+| majority | 1 | 0.08 | 0.08 |
+| majority | 2 | 0.40 | 0.05 |
+| majority | 3 | 16.33 | 0.15 |
+| majority | 4 | 12259.31 | 0.35 |
+| majority | 5 | — | 1.20 |
+| majority | 6 | — | 1.48 |
+| majority | 7 | — | 5.87 |
+| majority | 8 | — | 23.90 |
+| multiplex | 1 | 10.13 | 0.90 |
+| multiplex | 2 | — | 0.92 |
+| multiplex | 3 | — | 66.95 |
+
+Some cells of the `anf-map` column are empty because no budget is
+known for those `N`: the search does not scale.  In the other
+direction the main thing that stops the Möbius transform is the size
+of its answer — 255 cubes for disjunction at `N=8`.
+
+Take-aways:
+
+- The Möbius transform is two to four orders of magnitude faster than
+  `anf-map` — where majority already costs 12 259 ms against the
+  Möbius transform's 0.35 ms — while the Möbius transform sails on to
+  `N=8`.  So as sophisticated as it may seem, the chaining idea in
+  `anf-map` is nowhere near the optimal algorithm for this problem.
+- Recovering that is the next step: the recursion above is itself a
+  set of equivalences, so each of its steps can probably be read as an
+  inference rule.  That is what the `F(t) = F(t_even) ⊎ F(t_odd ⊕
+  t_even)` decomposition is written down for.
+
+To be continued.
