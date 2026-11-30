@@ -21,12 +21,12 @@
 ;; (: List.zipWith (-> (-> $a $b $c) (List $a) (List $b) (List $c)))
 (= (List.zipWith $f Nil Nil) Nil)
 (= (List.zipWith $f (Cons $x $xs) (Cons $y $ys))
-   (Cons ($f $x $y) (List.zipWith $f $xs) (List.zipWith $f $ys)))
+   (Cons ($f $x $y) (List.zipWith $f $xs $ys)))
 
 ;; XOR evaluator
-(= (xor-eval ⊥ ⊥) ⊤)
-(= (xor-eval ⊥ ⊤) ⊥)
-(= (xor-eval ⊤ ⊥) ⊥)
+(= (xor-eval ⊥ ⊥) ⊥)
+(= (xor-eval ⊥ ⊤) ⊤)
+(= (xor-eval ⊤ ⊥) ⊤)
 (= (xor-eval ⊤ ⊤) ⊥)
 
 ;; Concatenate two formulae $f and $g in ANF into a formula in ANF,
