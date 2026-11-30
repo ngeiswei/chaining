@@ -96,6 +96,28 @@
   (anf-conjoin f (∧ g h))
   (∧ f (∧ g h)))
 
+;; Test anf-evens
+!(test
+  (anf-evens Nil)
+  Nil)
+!(test
+  (anf-evens (Cons a (Cons b Nil)))
+  (Cons a Nil))
+!(test
+  (anf-evens (Cons a (Cons b (Cons c (Cons d Nil)))))
+  (Cons a (Cons c Nil)))
+
+;; Test anf-odds
+!(test
+  (anf-odds Nil)
+  Nil)
+!(test
+  (anf-odds (Cons a (Cons b Nil)))
+  (Cons b Nil))
+!(test
+  (anf-odds (Cons a (Cons b (Cons c (Cons d Nil)))))
+  (Cons b (Cons d Nil)))
+
 ;; Test anf-mobius
 !(test
   (anf-mobius
@@ -113,6 +135,19 @@
       (Cons 0 (Cons 1 (Cons 2 (Cons 3 (Cons 4 (Cons 5 (Cons 6 (Cons 7 Nil))))))))
       (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ (Cons ⊥ Nil))))))))))
    (⊻ f (⊻ h (⊻ 𝕋 (⊻ (∧ f g) (⊻ (∧ f (∧ g h)) (∧ g h)))))))
+
+;; Arity 4: the recursion knows nothing about the arity any more.  The
+;; function is 1 on the points with three bits set or more.
+!(test
+  (anf-mobius
+   (Cons x₁ (Cons x₂ (Cons x₃ (Cons x₄ Nil))))
+   (≗ map
+      (Cons 0 (Cons 1 (Cons 2 (Cons 3 (Cons 4 (Cons 5 (Cons 6 (Cons 7 (Cons 8 (Cons 9 (Cons 10 (Cons 11 (Cons 12 (Cons 13 (Cons 14 (Cons 15 Nil))))))))))))))))
+      (Cons ⊥ (Cons ⊥ (Cons ⊥ (Cons ⊥ (Cons ⊥ (Cons ⊥ (Cons ⊥ (Cons ⊤ (Cons ⊥ (Cons ⊥ (Cons ⊥ (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ (Cons ⊤ Nil))))))))))))))))))
+   (⊻ (∧ x₁ (∧ x₂ x₃))
+      (⊻ (∧ x₁ (∧ x₂ x₄))
+         (⊻ (∧ x₁ (∧ x₂ (∧ x₃ x₄)))
+            (⊻ (∧ x₁ (∧ x₃ x₄)) (∧ x₂ (∧ x₃ x₄)))))))
 
 ;; Arity 2, no extra clause needed
 !(test

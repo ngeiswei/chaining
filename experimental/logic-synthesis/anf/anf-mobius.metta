@@ -68,9 +68,8 @@
                        (let* (($r (anf-concat $f $rg)))
                          (if (== $r 𝔽) $cg (⊻ $cg $r))))))))))
 
-;; Implement Möbius transform with a recursive algorithm, for now
-;; hardcoded for arity 3 (the truth table is halved down to a single
-;; point: 8, 4, 2 and then 1 entries).
+;; Implement Möbius transform with a recursive algorithm, of any arity:
+;; the truth table is deinterleaved down to a single point.
 ;;
 ;; The variables are given as a list of symbols.  The first variable of
 ;; the list stands for the least significant bit of the indices, the
@@ -129,62 +128,34 @@
 (= (anf-mobius $vars (≗ map (Cons $i Nil) (Cons ⊥ Nil))) 𝔽)
 (= (anf-mobius $vars (≗ map (Cons $i Nil) (Cons ⊤ Nil))) (anf-cube $i $vars))
 
-;; Recursive steps (hardwired for arity 3)
-(= (anf-mobius $vars
-    (≗ map
-       (Cons $i₀ (Cons $i₁ (Cons $i₂ (Cons $i₃ (Cons $i₄ (Cons $i₅ (Cons $i₆ (Cons $i₇ Nil))))))))
-       (Cons $o₀ (Cons $o₁ (Cons $o₂ (Cons $o₃ (Cons $o₄ (Cons $o₅ (Cons $o₆ (Cons $o₇ Nil))))))))))
-   (let* (;; Recurse on first half
-          ($anf₀ (anf-mobius $vars
-                  (≗ map
-                     (Cons $i₀ (Cons $i₁ (Cons $i₂ (Cons $i₃ Nil))))
-                     (Cons $o₀ (Cons $o₁ (Cons $o₂ (Cons $o₃ Nil)))))))
-          ;; Recurse on second half
-          ($anf₁ (anf-mobius $vars
-                  (≗ map
-                     (Cons $i₄ (Cons $i₅ (Cons $i₆ (Cons $i₇ Nil))))
-                     (List.zipWith xor-eval
-                                   (Cons $o₀ (Cons $o₁ (Cons $o₂ (Cons $o₃ Nil))))
-                                   (Cons $o₄ (Cons $o₅ (Cons $o₆ (Cons $o₇ Nil)))))))))
-     ;; Concatenate $anf₀ and $anf₁
-     (anf-concat $anf₀ $anf₁)))
+;; Entries at even positions of a table, that is positions 0, 2, 4, and
+;; so on: the points whose index has its least significant bit reset.
+;; The tables it is given always hold an even number of entries.
+(= (anf-evens Nil) Nil)
+(= (anf-evens (Cons $x (Cons $y $rest))) (Cons $x (anf-evens $rest)))
 
-;; Four inputs/outputs
-(= (anf-mobius $vars
-    (≗ map
-       (Cons $i₀ (Cons $i₁ (Cons $i₂ (Cons $i₃ Nil))))
-       (Cons $o₀ (Cons $o₁ (Cons $o₂ (Cons $o₃ Nil))))))
-   (let* (;; Recurse on first half
-          ($anf₀ (anf-mobius $vars
-                  (≗ map
-                     (Cons $i₀ (Cons $i₁ Nil))
-                     (Cons $o₀ (Cons $o₁ Nil)))))
-          ;; Recurse on second half
-          ($anf₁ (anf-mobius $vars
-                  (≗ map
-                     (Cons $i₂ (Cons $i₃ Nil))
-                     (List.zipWith xor-eval
-                                   (Cons $o₀ (Cons $o₁ Nil))
-                                   (Cons $o₂ (Cons $o₃ Nil)))))))
-     ;; Concatenate $anf₀ and $anf₁
-     (anf-concat $anf₀ $anf₁)))
+;; Entries at odd positions of a table, that is positions 1, 3, 5, and
+;; so on: the points whose index has its least significant bit set.
+;; Likewise, it is only given tables holding an even number of entries.
+(= (anf-odds Nil) Nil)
+(= (anf-odds (Cons $x (Cons $y $rest))) (Cons $y (anf-odds $rest)))
 
-;; Two inputs/outputs
+;; Recursive step: the table holds two points or more.  Split it in two
+;; along the least significant index bit, namely into its entries at even
+;; positions and into those at odd positions, the latter XORed with the
+;; former, and recurse on both halves.  anf-concat puts the cubes of the
+;; two halves back in @< order, which amounts to concatenating their
+;; coefficient vectors: the first half holds the cubes without that
+;; variable, the second half the cubes with it.
 (= (anf-mobius $vars
     (≗ map
-       (Cons $i₀ (Cons $i₁ Nil))
-       (Cons $o₀ (Cons $o₁ Nil))))
-   (let* (;; Recurse on first half
-          ($anf₀ (anf-mobius $vars
-                  (≗ map
-                     (Cons $i₀ Nil)
-                     (Cons $o₀ Nil))))
-          ;; Recurse on second half
-          ($anf₁ (anf-mobius $vars
-                  (≗ map
-                     (Cons $i₁ Nil)
-                     (List.zipWith xor-eval
-                                   (Cons $o₀ Nil)
-                                   (Cons $o₁ Nil))))))
-     ;; Concatenate $anf₀ and $anf₁
-     (anf-concat $anf₀ $anf₁)))
+       (Cons $i₀ (Cons $i₁ $is))
+       (Cons $o₀ (Cons $o₁ $os))))
+   (let* (;; the two halves of the table, the two first entries included
+          ($ins₀ (Cons $i₀ (anf-evens $is)))
+          ($ins₁ (Cons $i₁ (anf-odds $is)))
+          ($outs₀ (Cons $o₀ (anf-evens $os)))
+          ($outs₁ (Cons $o₁ (anf-odds $os))))
+     (anf-concat
+      (anf-mobius $vars (≗ map $ins₀ $outs₀))
+      (anf-mobius $vars (≗ map $ins₁ (List.zipWith xor-eval $outs₀ $outs₁))))))
