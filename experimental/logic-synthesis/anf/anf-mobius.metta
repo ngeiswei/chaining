@@ -69,7 +69,14 @@
                          (if (== $r 𝔽) $cg (⊻ $cg $r))))))))))
 
 ;; Implement Möbius transform with a recursive algorithm, for now
-;; hardcoded for arity 3.
+;; hardcoded for arity 3 (the truth table is halved down to a single
+;; point: 8, 4, 2 and then 1 entries).
+;;
+;; The variables are given as a list of symbols.  The first variable of
+;; the list stands for the least significant bit of the indices, the
+;; last one for the most significant bit.  They are assumed to be
+;; ordered by @<, so that the cubes of the resulting ANF come out
+;; @<-ordered as well.
 ;;
 ;; The truth table is represented in the following format
 ;;
@@ -77,60 +84,63 @@
 ;;
 ;; and the algorithm directly outputs a formula in ANF.
 ;;
-;; For instance calling anf-mobius on a function described by the
-;; truth table
+;; For instance calling anf-mobius on the variables x₁, x₂ and x₃ and
+;; the function described by the truth table
 ;;
 ;; [1, 0, 1, 1, 0, 1, 1, 0]
 ;;
-;; assuming variables x₁, x₂ and x₃, where x₁ encodes the most
-;; significant bit and x₃ encodes the least significant bit, will look
-;; like:
+;; where x₁ encodes the least significant bit and x₃ the most
+;; significant one, will look like:
 ;;
 ;; (anf-mobius
+;;  (Cons x₁ (Cons x₂ (Cons x₃ Nil)))
 ;;  (≗ map
 ;;     (Cons 0 (Cons 1 (Cons 2 (Cons 3 (Cons 4 (Cons 5 (Cons 6 (Cons 7 Nil))))))))
 ;;     (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ (Cons ⊥ Nil))))))))))
 ;;
 ;; and return
 ;;
-;; (⊻ x₁ (⊻ x₃ (⊻ 𝕋 (⊻ (∧ x₁ x₂) (⊻ (∧ x₂ x₃) (∧ x₁ (∧ x₂ x₃)))))))
+;; (⊻ x₁ (⊻ x₃ (⊻ 𝕋 (⊻ (∧ x₁ x₂) (⊻ (∧ x₁ (∧ x₂ x₃)) (∧ x₂ x₃))))))
 ;;
 ;; where ⊻ is XOR, or a disjoint sum.
 ;;
-;; Note that 𝔽 can be understood as the empty ANF formula, or empty
-;; cube in the sense that the corresponding cube is absent from the
-;; ANF representation.
+;; Note that 𝔽 can be understood as the empty ANF formula: no cube at
+;; all, in the sense that every cube is absent from the ANF
+;; representation.
 
-;; Base cases (hardwired for arity 3)
-(= (anf-mobius (≗ map (Cons 0 Nil) (Cons ⊥ Nil))) 𝔽)
-(= (anf-mobius (≗ map (Cons 0 Nil) (Cons ⊤ Nil))) 𝕋)
-(= (anf-mobius (≗ map (Cons 1 Nil) (Cons ⊥ Nil))) 𝔽)
-(= (anf-mobius (≗ map (Cons 1 Nil) (Cons ⊤ Nil))) x₁)
-(= (anf-mobius (≗ map (Cons 2 Nil) (Cons ⊥ Nil))) 𝔽)
-(= (anf-mobius (≗ map (Cons 2 Nil) (Cons ⊤ Nil))) x₂)
-(= (anf-mobius (≗ map (Cons 3 Nil) (Cons ⊥ Nil))) 𝔽)
-(= (anf-mobius (≗ map (Cons 3 Nil) (Cons ⊤ Nil))) (∧ x₁ x₂))
-(= (anf-mobius (≗ map (Cons 4 Nil) (Cons ⊥ Nil))) 𝔽)
-(= (anf-mobius (≗ map (Cons 4 Nil) (Cons ⊤ Nil))) x₃)
-(= (anf-mobius (≗ map (Cons 5 Nil) (Cons ⊥ Nil))) 𝔽)
-(= (anf-mobius (≗ map (Cons 5 Nil) (Cons ⊤ Nil))) (∧ x₁ x₃))
-(= (anf-mobius (≗ map (Cons 6 Nil) (Cons ⊥ Nil))) 𝔽)
-(= (anf-mobius (≗ map (Cons 6 Nil) (Cons ⊤ Nil))) (∧ x₂ x₃))
-(= (anf-mobius (≗ map (Cons 7 Nil) (Cons ⊥ Nil))) 𝔽)
-(= (anf-mobius (≗ map (Cons 7 Nil) (Cons ⊤ Nil))) (∧ x₁ (∧ x₂ x₃)))
+;; Cube selected by the bits of the index $i: the conjunction of the
+;; variables of $vars whose position in the list is a set bit of $i,
+;; position 0 standing for the least significant bit.  Index 0 selects
+;; the empty cube, that is the constant 𝕋.
+(= (anf-cube $i Nil) 𝕋)
+(= (anf-cube $i (Cons $v $vs))
+   (if (== (#mod $i 2) 1)
+       (anf-conjoin $v (anf-cube (#div $i 2) $vs))
+       (anf-cube (#div $i 2) $vs)))
+
+;; Conjoin $v in front of the cube $c, which may be the empty cube 𝕋,
+;; in which case $v stands alone rather than being conjoined to 𝕋.
+(= (anf-conjoin $v $c)
+   (if (isTruePredicate $c) $v (∧ $v $c)))
+
+;; Base case (independently of the arity): a truth table holding a
+;; single point.  The only possibly non-zero coefficient is then the
+;; one of the cube selected by that point's index.
+(= (anf-mobius $vars (≗ map (Cons $i Nil) (Cons ⊥ Nil))) 𝔽)
+(= (anf-mobius $vars (≗ map (Cons $i Nil) (Cons ⊤ Nil))) (anf-cube $i $vars))
 
 ;; Recursive steps (hardwired for arity 3)
-(= (anf-mobius
+(= (anf-mobius $vars
     (≗ map
        (Cons $i₀ (Cons $i₁ (Cons $i₂ (Cons $i₃ (Cons $i₄ (Cons $i₅ (Cons $i₆ (Cons $i₇ Nil))))))))
        (Cons $o₀ (Cons $o₁ (Cons $o₂ (Cons $o₃ (Cons $o₄ (Cons $o₅ (Cons $o₆ (Cons $o₇ Nil))))))))))
    (let* (;; Recurse on first half
-          ($anf₀ (anf-mobius
+          ($anf₀ (anf-mobius $vars
                   (≗ map
                      (Cons $i₀ (Cons $i₁ (Cons $i₂ (Cons $i₃ Nil))))
                      (Cons $o₀ (Cons $o₁ (Cons $o₂ (Cons $o₃ Nil)))))))
           ;; Recurse on second half
-          ($anf₁ (anf-mobius
+          ($anf₁ (anf-mobius $vars
                   (≗ map
                      (Cons $i₄ (Cons $i₅ (Cons $i₆ (Cons $i₇ Nil))))
                      (List.zipWith xor-eval
@@ -140,17 +150,17 @@
      (anf-concat $anf₀ $anf₁)))
 
 ;; Four inputs/outputs
-(= (anf-mobius
+(= (anf-mobius $vars
     (≗ map
        (Cons $i₀ (Cons $i₁ (Cons $i₂ (Cons $i₃ Nil))))
        (Cons $o₀ (Cons $o₁ (Cons $o₂ (Cons $o₃ Nil))))))
    (let* (;; Recurse on first half
-          ($anf₀ (anf-mobius
+          ($anf₀ (anf-mobius $vars
                   (≗ map
                      (Cons $i₀ (Cons $i₁ Nil))
                      (Cons $o₀ (Cons $o₁ Nil)))))
           ;; Recurse on second half
-          ($anf₁ (anf-mobius
+          ($anf₁ (anf-mobius $vars
                   (≗ map
                      (Cons $i₂ (Cons $i₃ Nil))
                      (List.zipWith xor-eval
@@ -160,17 +170,17 @@
      (anf-concat $anf₀ $anf₁)))
 
 ;; Two inputs/outputs
-(= (anf-mobius
+(= (anf-mobius $vars
     (≗ map
        (Cons $i₀ (Cons $i₁ Nil))
        (Cons $o₀ (Cons $o₁ Nil))))
    (let* (;; Recurse on first half
-          ($anf₀ (anf-mobius
+          ($anf₀ (anf-mobius $vars
                   (≗ map
                      (Cons $i₀ Nil)
                      (Cons $o₀ Nil))))
           ;; Recurse on second half
-          ($anf₁ (anf-mobius
+          ($anf₁ (anf-mobius $vars
                   (≗ map
                      (Cons $i₁ Nil)
                      (List.zipWith xor-eval
