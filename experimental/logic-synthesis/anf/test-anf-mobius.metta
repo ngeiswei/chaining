@@ -27,4 +27,12 @@
   (⊻ x₁ (⊻ (∧ x₁ x₂) (∧ x₂ x₃))))
 !(test
   (anf-concat (⊻ x₃ (∧ x₁ x₂)) (⊻ x₁ (∧ x₂ x₃)))
-  (⊻ x₁ (⊻ x₂ (⊻ (∧ x₁ x₂) (∧ x₂ x₃)))))
+  (⊻ x₁ (⊻ x₃ (⊻ (∧ x₁ x₂) (∧ x₂ x₃)))))
+
+;; Test anf-mobius
+!(test
+  (anf-mobius
+   (≗ map
+      (Cons 0 (Cons 1 (Cons 2 (Cons 3 (Cons 4 (Cons 5 (Cons 6 (Cons 7 Nil))))))))
+      (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ (Cons ⊥ Nil))))))))))
+   (⊻ x₁ (⊻ x₃ (⊻ 𝕋 (⊻ (∧ x₁ x₂) (⊻ (∧ x₂ x₃) (∧ x₁ (∧ x₂ x₃))))))))
