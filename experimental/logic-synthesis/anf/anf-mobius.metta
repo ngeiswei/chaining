@@ -78,7 +78,7 @@
 ;;
 ;; The truth table is represented in the following format
 ;;
-;; (≗ map (Cons 0 ... (Cons 7 Nil)) (Cons o₀ ... (Cons o₇ Nil)))
+;; (, (Cons 0 ... (Cons 7 Nil)) (Cons o₀ ... (Cons o₇ Nil)))
 ;;
 ;; and the algorithm directly outputs a formula in ANF.
 ;;
@@ -92,7 +92,7 @@
 ;;
 ;; (anf-mobius
 ;;  (Cons x₁ (Cons x₂ (Cons x₃ Nil)))
-;;  (≗ map
+;;  (,
 ;;     (Cons 0 (Cons 1 (Cons 2 (Cons 3 (Cons 4 (Cons 5 (Cons 6 (Cons 7 Nil))))))))
 ;;     (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ (Cons ⊥ Nil))))))))))
 ;;
@@ -124,8 +124,8 @@
 ;; Base case (independently of the arity): a truth table holding a
 ;; single point.  The only possibly non-zero coefficient is then the
 ;; one of the cube selected by that point's index.
-(= (anf-mobius $vars (≗ map (Cons $i Nil) (Cons ⊥ Nil))) 𝔽)
-(= (anf-mobius $vars (≗ map (Cons $i Nil) (Cons ⊤ Nil))) (anf-cube $i $vars))
+(= (anf-mobius $vars (, (Cons $i Nil) (Cons ⊥ Nil))) 𝔽)
+(= (anf-mobius $vars (, (Cons $i Nil) (Cons ⊤ Nil))) (anf-cube $i $vars))
 
 ;; Entries at even positions of a table, that is positions 0, 2, 4, and
 ;; so on: the points whose index has its least significant bit reset.
@@ -147,7 +147,7 @@
 ;; coefficient vectors: the first half holds the cubes without that
 ;; variable, the second half the cubes with it.
 (= (anf-mobius $vars
-    (≗ map
+    (,
        (Cons $i₀ (Cons $i₁ $is))
        (Cons $o₀ (Cons $o₁ $os))))
    (let* (;; the two halves of the table, the two first entries included
@@ -156,5 +156,5 @@
           ($outs₀ (Cons $o₀ (anf-evens $os)))
           ($outs₁ (Cons $o₁ (anf-odds $os))))
      (anf-concat
-      (anf-mobius $vars (≗ map $ins₀ $outs₀))
-      (anf-mobius $vars (≗ map $ins₁ (List.zipWith xor-eval $outs₀ $outs₁))))))
+      (anf-mobius $vars (, $ins₀ $outs₀))
+      (anf-mobius $vars (, $ins₁ (List.zipWith xor-eval $outs₀ $outs₁))))))

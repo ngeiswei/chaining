@@ -122,7 +122,7 @@
 !(test
   (anf-mobius
    (Cons x₁ (Cons x₂ (Cons x₃ Nil)))
-   (≗ map
+   (,
       (Cons 0 (Cons 1 (Cons 2 (Cons 3 (Cons 4 (Cons 5 (Cons 6 (Cons 7 Nil))))))))
       (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ (Cons ⊥ Nil))))))))))
    (⊻ x₁ (⊻ x₃ (⊻ 𝕋 (⊻ (∧ x₁ x₂) (⊻ (∧ x₁ (∧ x₂ x₃)) (∧ x₂ x₃)))))))
@@ -131,7 +131,7 @@
 !(test
   (anf-mobius
    (Cons f (Cons g (Cons h Nil)))
-   (≗ map
+   (,
       (Cons 0 (Cons 1 (Cons 2 (Cons 3 (Cons 4 (Cons 5 (Cons 6 (Cons 7 Nil))))))))
       (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ (Cons ⊥ Nil))))))))))
    (⊻ f (⊻ h (⊻ 𝕋 (⊻ (∧ f g) (⊻ (∧ f (∧ g h)) (∧ g h)))))))
@@ -141,7 +141,7 @@
 !(test
   (anf-mobius
    (Cons x₁ (Cons x₂ (Cons x₃ (Cons x₄ Nil))))
-   (≗ map
+   (,
       (Cons 0 (Cons 1 (Cons 2 (Cons 3 (Cons 4 (Cons 5 (Cons 6 (Cons 7 (Cons 8 (Cons 9 (Cons 10 (Cons 11 (Cons 12 (Cons 13 (Cons 14 (Cons 15 Nil))))))))))))))))
       (Cons ⊥ (Cons ⊥ (Cons ⊥ (Cons ⊥ (Cons ⊥ (Cons ⊥ (Cons ⊥ (Cons ⊤ (Cons ⊥ (Cons ⊥ (Cons ⊥ (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ (Cons ⊤ Nil))))))))))))))))))
    (⊻ (∧ x₁ (∧ x₂ x₃))
@@ -153,16 +153,23 @@
 !(test
   (anf-mobius
    (Cons x₁ (Cons x₂ Nil))
-   (≗ map
+   (,
       (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
       (Cons ⊤ (Cons ⊥ (Cons ⊥ (Cons ⊥ Nil))))))
   (⊻ x₁ (⊻ x₂ (⊻ 𝕋 (∧ x₁ x₂)))))
+
+!(test
+  (anf-mobius
+   (Cons x₁ (Cons x₂ Nil))
+   (, (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
+      (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ Nil))))))
+  (⊻ x₁ (⊻ 𝕋 (∧ x₁ x₂))))
 
 ;; Arity 1, no extra clause needed
 !(test
   (anf-mobius
    (Cons x₁ Nil)
-   (≗ map
+   (,
       (Cons 0 (Cons 1 Nil))
       (Cons ⊤ (Cons ⊥ Nil))))
   (⊻ x₁ 𝕋))
@@ -171,7 +178,7 @@
 !(test
   (anf-mobius
    Nil
-   (≗ map
+   (,
       (Cons 0 Nil)
       (Cons ⊤ Nil)))
   𝕋)

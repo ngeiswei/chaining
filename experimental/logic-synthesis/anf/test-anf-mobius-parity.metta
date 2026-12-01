@@ -82,7 +82,7 @@
 
 ;; The complete truth table to transform.
 (= (buildParityTable $n)
-   (≗ map (inputList 0 $n) (parityOutputList 0 $n)))
+   (, (inputList 0 $n) (parityOutputList 0 $n)))
 
 ;;;;;;;;;;;;;;
 ;; Run test ;;
