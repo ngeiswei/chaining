@@ -36,7 +36,7 @@
   (bc &ab (MkBudget 1 1) (: $prf (≗ (∧ $f $g) 0 ⊥)))
   (, (MkBudget 0 0) (: c₁₁₀ (≗ (∧ x₀ x₁) 0 ⊥))))
 
-;; Test bc recursive steps
+;; Test simple bc recursive steps
 !(test
   (bc &ab
       (MkBudget 9 5)
@@ -63,3 +63,15 @@
            (∧ x₀ x₁)
            (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
            (Cons ⊥ (Cons ⊥ (Cons ⊥ (Cons ⊤ Nil))))))))
+
+;; Test complex bc recursive steps
+
+;; NEXT: come up with a simpler example (with a truth table that is
+;; represented by a simpler formula in ANF.
+
+;; !(bc &ab
+;;      (MkBudget 20 10)
+;;      (: $prf (≗ map
+;;                 (⊻ $f $g)
+;;                 (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
+;;                 (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ Nil)))))))
