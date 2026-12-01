@@ -234,9 +234,10 @@ Take-aways:
 
 - The Möbius transform is two to four orders of magnitude faster than
   `anf-map` — where majority already costs 12 259 ms against the
-  Möbius transform's 0.35 ms — while the Möbius transform sails on to
-  `N=8`.  So as sophisticated as it may seem, the chaining idea in
-  `anf-map` is nowhere near the optimal algorithm for this problem.
+  Möbius transform's 0.35 ms for `N=4` — while the Möbius transform
+  sails on to `N=8`.  So as sophisticated as it may seem, the chaining
+  idea in `anf-map` is nowhere near the optimal algorithm for this
+  problem.
 - Recovering that is the next step: the recursion above is itself a
   set of equivalences, so each of its steps can probably be read as an
   inference rule.  That is what the `F(t) = F(t_even) ⊎ F(t_odd ⊕
