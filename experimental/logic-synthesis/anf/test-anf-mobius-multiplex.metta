@@ -107,7 +107,7 @@
 
 ;; The complete truth table to transform.
 (= (buildMultiplexTable $n $m)
-   (≗ map (inputList 0 $m) (multiplexOutputList 0 $n $m)))
+   (, (inputList 0 $m) (multiplexOutputList 0 $n $m)))
 
 ;;;;;;;;;;;;;;
 ;; Run test ;;

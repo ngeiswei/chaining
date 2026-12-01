@@ -84,7 +84,7 @@
 
 ;; The complete truth table to transform.
 (= (buildDisjunctionTable $n)
-   (≗ map (inputList 0 $n) (disjunctionOutputList 0 $n)))
+   (, (inputList 0 $n) (disjunctionOutputList 0 $n)))
 
 ;;;;;;;;;;;;;;
 ;; Run test ;;
