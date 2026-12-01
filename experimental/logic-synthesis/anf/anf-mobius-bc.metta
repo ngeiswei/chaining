@@ -74,55 +74,62 @@
        (empty)))
    )
 
-;; ;; Specialized recursive steps
+;; Specialized recursive steps
 
-;; ;; Exclusive disjunction evaluation.  The query
-;; ;;
-;; ;; (≗ map (⊻ $f $g) $xs $ys)
-;; ;;
-;; ;; means that (map (⊻ $f $g) $xs) evaluates to $ys.  The premises are
-;; ;;
-;; ;; (≗ map $f (first-half $xs) (first-half $ys))
-;; ;; (≗ map $g (second-half $xs) (zipWith xor-eval (first-half $ys) (second-half $ys)))
-;; ;;
-;; ;; Additionally the rule makes sure that (⊻ $f $g) is in ANF.
-;; ;;
-;; ;; rede stands for Recursive Exclusive Disjunction Evaluation.
-;; (= (bc $ab (MkBudget $size $depth)
-;;        (: (rede $fprf $gprf)
-;;           (≗ map
-;;              (⊻ $f $g)
-;;              (Cons $i₀ (Cons $i₁ $is))
-;;              (Cons $o₀ (Cons $o₁ $os)))))
-;;    (if (and (<= 3 $size) (<= 2 $depth))
-;;        (let* (;; Split inputs and outputs in two halves
-;;               ($ins₀ (Cons $i₀ (anf-evens $is)))
-;;               ($ins₁ (Cons $i₁ (anf-odds $is)))
-;;               ($outs₀ (Cons $o₀ (anf-evens $os)))
-;;               ($outs₁ (Cons $o₁ (anf-odds $os)))
-;;               ($outs₂ (List.zipWith xor-eval $outs₀ $outs₁))
-;;               ;; Recurse on first premise
-;;               ((, (MkBudget $fsize $fdepth) (: $fprf (≗ map $f $ins₀ $outs₀)))
-;;                (bc $ab
-;;                    (MkBudget (- $size 2) $depth)
-;;                    (: $fprf (≗ map $f $ins₀ $outs₀))))
-;;               ;; Make sure $f is in first level algebraic normal form
-;;               (True (isFstLevelInductiveANF $f))
-;;               ;; Recure on second premise
-;;               ((, (MkBudget $gsize $gdepth) (: $gprf (≗ map $g $ins₁ $outs₂)))
-;;                (bc $ab
-;;                    (MkBudget (+ $fsize 1) (- $depth 1))
-;;                    (: $gprf (≗ map $g $ins₁ $outs₂))))
-;;               ;; Make sure that (⊻ $f $g) is in algebraic normal form,
-;;               (True (isInductiveANF (⊻ $f $g))))
-;;          ;; Build conclusion
-;;          (, (MkBudget $gsize $gdepth)
-;;             (: (rede $fprf $gprf) (≗ map
-;;                                      (⊻ $f $g)
-;;                                      (Cons $i₀ (Cons $i₁ $is))
-;;                                      (Cons $o₀ (Cons $o₁ $os))))))
-;;        ;; Not enough budget
-;;        (empty)))
+;; Exclusive disjunction evaluation.  The query
+;;
+;; (≗ map (⊻ $f $g) $xs $ys)
+;;
+;; means that (map (⊻ $f $g) $xs) evaluates to $ys.  The premises are
+;;
+;; (≗ map $f (first-half $xs) (first-half $ys))
+;; (≗ map $g (second-half $xs) (zipWith xor-eval (first-half $ys) (second-half $ys)))
+;;
+;; Additionally the rule makes sure that (⊻ $f $g) is in ANF.
+;;
+;; rede stands for Recursive Exclusive Disjunction Evaluation.
+(= (bc $ab (MkBudget $size $depth)
+       (: (rede $fprf $gprf)
+          (≗ map
+             (⊻ $f $g)
+             (Cons $i₀ (Cons $i₁ $is))
+             (Cons $o₀ (Cons $o₁ $os)))))
+   (trace! (👁 bc [rede] $ab (MkBudget $size $depth)
+              (: (rede $fprf $gprf)
+                 (≗ map
+                    (⊻ $f $g)
+                    (Cons $i₀ (Cons $i₁ $is))
+                    (Cons $o₀ (Cons $o₁ $os)))))
+   (if (and (<= 3 $size) (<= 2 $depth))
+       (let* (;; Split inputs and outputs in two halves
+              ($ins₀ (Cons $i₀ (anf-evens $is)))
+              ($ins₁ (Cons $i₁ (anf-odds $is)))
+              ($outs₀ (Cons $o₀ (anf-evens $os)))
+              ($outs₁ (Cons $o₁ (anf-odds $os)))
+              ($outs₂ (List.zipWith xor-eval $outs₀ $outs₁))
+              ;; Recurse on first premise
+              ((, (MkBudget $fsize $fdepth) (: $fprf (≗ map $f $ins₀ $outs₀)))
+               (bc $ab
+                   (MkBudget (- $size 2) $depth)
+                   (: $fprf (≗ map $f $ins₀ $outs₀))))
+              ;; Make sure $f is in first level algebraic normal form
+              (True (isFstLevelInductiveANF $f))
+              ;; Recure on second premise
+              ((, (MkBudget $gsize $gdepth) (: $gprf (≗ map $g $ins₁ $outs₂)))
+               (bc $ab
+                   (MkBudget (+ $fsize 1) (- $depth 1))
+                   (: $gprf (≗ map $g $ins₁ $outs₂))))
+              ;; Make sure that (⊻ $f $g) is in algebraic normal form,
+              (True (isInductiveANF (⊻ $f $g))))
+         ;; Build conclusion
+         (, (MkBudget $gsize $gdepth)
+            (: (rede $fprf $gprf) (≗ map
+                                     (⊻ $f $g)
+                                     (Cons $i₀ (Cons $i₁ $is))
+                                     (Cons $o₀ (Cons $o₁ $os))))))
+       ;; Not enough budget
+       (empty)))
+   )
 
 ;; ;; Recurse on right Input and Output (left is 𝔽) .  The query
 ;; ;;
