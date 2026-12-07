@@ -39,6 +39,7 @@
 ;; elementary abelian 2-group: 𝔽 is the identity and every formula is
 ;; its own inverse, i.e. (anf-concat $f $f) = 𝔽.
 (= (anf-concat $f $g)
+   ;; (trace! (👁 anf-concat $f $g)
    (let* (;; 𝔽 is the empty formula.
           ($fNull (== $f 𝔽))
           ($gNull (== $g 𝔽)))
@@ -66,6 +67,7 @@
                        ;; $cg is the smallest cube, emit it first.
                        (let* (($r (anf-concat $f $rg)))
                          (if (== $r 𝔽) $cg (⊻ $cg $r))))))))))
+   ;; )
 
 ;; Implement Möbius transform with a recursive algorithm, of any arity:
 ;; the truth table is deinterleaved down to a single point.
@@ -124,8 +126,12 @@
 ;; Base case (independently of the arity): a truth table holding a
 ;; single point.  The only possibly non-zero coefficient is then the
 ;; one of the cube selected by that point's index.
-(= (anf-mobius $vars (, (Cons $i Nil) (Cons ⊥ Nil))) 𝔽)
-(= (anf-mobius $vars (, (Cons $i Nil) (Cons ⊤ Nil))) (anf-cube $i $vars))
+(= (anf-mobius $vars (, (Cons $i Nil) (Cons ⊥ Nil)))
+   (trace! (👁 anf-mobius [baf] $vars (, (Cons $i Nil) (Cons ⊥ Nil)))
+   𝔽))
+(= (anf-mobius $vars (, (Cons $i Nil) (Cons ⊤ Nil)))
+   (trace! (👁 anf-mobius [bat] $vars (, (Cons $i Nil) (Cons ⊤ Nil)))
+   (anf-cube $i $vars)))
 
 ;; Entries at even positions of a table, that is positions 0, 2, 4, and
 ;; so on: the points whose index has its least significant bit reset.
@@ -150,6 +156,8 @@
     (,
        (Cons $i₀ (Cons $i₁ $is))
        (Cons $o₀ (Cons $o₁ $os))))
+   (trace! (👁 anf-mobius [rec] $vars (, (Cons $i₀ (Cons $i₁ $is))
+                                        (Cons $o₀ (Cons $o₁ $os))))
    (let* (;; the two halves of the table, the two first entries included
           ($ins₀ (Cons $i₀ (anf-evens $is)))
           ($ins₁ (Cons $i₁ (anf-odds $is)))
@@ -158,3 +166,4 @@
      (anf-concat
       (anf-mobius $vars (, $ins₀ $outs₀))
       (anf-mobius $vars (, $ins₁ (List.zipWith xor-eval $outs₀ $outs₁))))))
+)
