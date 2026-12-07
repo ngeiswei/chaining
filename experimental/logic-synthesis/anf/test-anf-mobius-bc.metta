@@ -56,6 +56,45 @@
       (: $prf (≗ map
                  $f
                  (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
+                 (Cons ⊤ (Cons ⊤ (Cons ⊤ (Cons ⊤ Nil)))))))
+  (, (MkBudget 0 0)
+     (: (rio tet (rio tet (rio tet (rio tet aen))))
+        (≗ map
+           𝕋
+           (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
+           (Cons ⊤ (Cons ⊤ (Cons ⊤ (Cons ⊤ Nil))))))))
+!(test
+  (bc &ab
+      (MkBudget 9 5)
+      (: $prf (≗ map
+                 $f
+                 (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
+                 (Cons ⊥ (Cons ⊤ (Cons ⊥ (Cons ⊤ Nil)))))))
+  (, (MkBudget 0 0)
+     (: (rio c₁₀₀ (rio c₁₀₁ (rio c₁₀₂ (rio c₁₀₃ aen))))
+        (≗ map
+           x₀
+           (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
+           (Cons ⊥ (Cons ⊤ (Cons ⊥ (Cons ⊤ Nil))))))))
+!(test
+  (bc &ab
+      (MkBudget 9 5)
+      (: $prf (≗ map
+                 $f
+                 (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
+                 (Cons ⊥ (Cons ⊥ (Cons ⊤ (Cons ⊤ Nil)))))))
+  (, (MkBudget 0 0)
+     (: (rio c₀₁₀ (rio c₀₁₁ (rio c₀₁₂ (rio c₀₁₃ aen))))
+        (≗ map
+           x₁
+           (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
+           (Cons ⊥ (Cons ⊥ (Cons ⊤ (Cons ⊤ Nil))))))))
+!(test
+  (bc &ab
+      (MkBudget 9 5)
+      (: $prf (≗ map
+                 $f
+                 (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
                  (Cons ⊥ (Cons ⊥ (Cons ⊥ (Cons ⊤ Nil)))))))
   (, (MkBudget 0 0)
      (: (rio c₁₁₀ (rio c₁₁₁ (rio c₁₁₂ (rio c₁₁₃ aen))))
@@ -65,10 +104,34 @@
            (Cons ⊥ (Cons ⊥ (Cons ⊥ (Cons ⊤ Nil))))))))
 
 ;; Test complex bc recursive steps
-
-;; NEXT: come up with a simpler example (with a truth table that is
-;; represented by a simpler formula in ANF.
-
+!(test
+  (bc &ab
+      (MkBudget 11 4)
+      (: $prf (≗ map
+                 $pred
+                 (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
+                 (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊥ Nil)))))))
+  (, (MkBudget 0 0)
+     (: (rel (rio c₁₀₁ (rio c₁₀₃ aen)) (rio tet (rio tet aen)))
+        (≗ map
+           (⊻ x₀ 𝕋)
+           (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
+           (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊥ Nil))))))))
+;; NEXT: find out why it does not find the answer
+!(bc &ab
+     (MkBudget 20 10)
+     (: $prf (≗ map
+                (⊻ x₁ 𝕋)
+                (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
+                (Cons ⊤ (Cons ⊤ (Cons ⊥ (Cons ⊥ Nil)))))))
+;; !(bc &ab
+;;      (MkBudget 20 10)
+;;      (: $prf (≗ map
+;;                 (⊻ x₀ (⊻ x₁ 𝕋))
+;;                 (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
+;;                 (Cons ⊤ (Cons ⊥ (Cons ⊥ (Cons ⊤ Nil)))))))
+;; ;; NEXT: come up with a simpler example (with a truth table that is
+;; ;; represented by a simpler formula in ANF.
 ;; !(bc &ab
 ;;      (MkBudget 20 10)
 ;;      (: $prf (≗ map
