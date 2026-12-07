@@ -119,6 +119,53 @@
   (Cons b (Cons d Nil)))
 
 ;; Test anf-mobius
+
+;; Arity 0
+!(test
+  (anf-mobius
+   Nil
+   (,
+      (Cons 0 Nil)
+      (Cons ⊤ Nil)))
+  𝕋)
+
+;; Arity 1
+!(test
+  (anf-mobius
+   (Cons x₁ Nil)
+   (,
+      (Cons 0 (Cons 1 Nil))
+      (Cons ⊤ (Cons ⊥ Nil))))
+  (⊻ x₁ 𝕋))
+
+;; Arity 2
+!(test
+  (anf-mobius (Cons x₁ (Cons x₂ Nil)) (, (Cons 0 (Cons 2 Nil)) (Cons ⊤ (Cons ⊤ Nil))))
+  𝕋)
+!(test
+  (anf-mobius (Cons x₁ (Cons x₂ Nil)) (, (Cons 1 (Cons 3 Nil)) (Cons ⊤ (Cons ⊤ Nil))))
+  x₁)
+!(test
+  (anf-mobius
+   (Cons x₁ (Cons x₂ Nil))
+   (, (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
+      (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊥ Nil))))))
+  (⊻ x₁ 𝕋))
+!(test
+  (anf-mobius
+   (Cons x₁ (Cons x₂ Nil))
+   (, (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
+      (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ Nil))))))
+  (⊻ x₁ (⊻ 𝕋 (∧ x₁ x₂))))
+!(test
+  (anf-mobius
+   (Cons x₁ (Cons x₂ Nil))
+   (,
+      (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
+      (Cons ⊤ (Cons ⊥ (Cons ⊥ (Cons ⊥ Nil))))))
+  (⊻ x₁ (⊻ x₂ (⊻ 𝕋 (∧ x₁ x₂)))))
+
+;; Arity 3
 !(test
   (anf-mobius
    (Cons x₁ (Cons x₂ (Cons x₃ Nil)))
@@ -126,7 +173,6 @@
       (Cons 0 (Cons 1 (Cons 2 (Cons 3 (Cons 4 (Cons 5 (Cons 6 (Cons 7 Nil))))))))
       (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ (Cons ⊥ Nil))))))))))
    (⊻ x₁ (⊻ x₃ (⊻ 𝕋 (⊻ (∧ x₁ x₂) (⊻ (∧ x₁ (∧ x₂ x₃)) (∧ x₂ x₃)))))))
-
 ;; The variables are an argument: same truth table, other names
 !(test
   (anf-mobius
@@ -148,37 +194,3 @@
       (⊻ (∧ x₁ (∧ x₂ x₄))
          (⊻ (∧ x₁ (∧ x₂ (∧ x₃ x₄)))
             (⊻ (∧ x₁ (∧ x₃ x₄)) (∧ x₂ (∧ x₃ x₄)))))))
-
-;; Arity 2, no extra clause needed
-!(test
-  (anf-mobius
-   (Cons x₁ (Cons x₂ Nil))
-   (,
-      (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
-      (Cons ⊤ (Cons ⊥ (Cons ⊥ (Cons ⊥ Nil))))))
-  (⊻ x₁ (⊻ x₂ (⊻ 𝕋 (∧ x₁ x₂)))))
-
-!(test
-  (anf-mobius
-   (Cons x₁ (Cons x₂ Nil))
-   (, (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
-      (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ Nil))))))
-  (⊻ x₁ (⊻ 𝕋 (∧ x₁ x₂))))
-
-;; Arity 1, no extra clause needed
-!(test
-  (anf-mobius
-   (Cons x₁ Nil)
-   (,
-      (Cons 0 (Cons 1 Nil))
-      (Cons ⊤ (Cons ⊥ Nil))))
-  (⊻ x₁ 𝕋))
-
-;; Arity 0, no extra clause needed
-!(test
-  (anf-mobius
-   Nil
-   (,
-      (Cons 0 Nil)
-      (Cons ⊤ Nil)))
-  𝕋)
