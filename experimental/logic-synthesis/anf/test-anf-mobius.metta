@@ -155,6 +155,12 @@
   (anf-mobius
    (Cons x₁ (Cons x₂ Nil))
    (, (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
+      (Cons ⊤ (Cons ⊤ (Cons ⊥ (Cons ⊥ Nil))))))
+  (⊻ x₂ 𝕋))
+!(test
+  (anf-mobius
+   (Cons x₁ (Cons x₂ Nil))
+   (, (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
       (Cons ⊤ (Cons ⊥ (Cons ⊤ (Cons ⊤ Nil))))))
   (⊻ x₁ (⊻ 𝕋 (∧ x₁ x₂))))
 !(test
