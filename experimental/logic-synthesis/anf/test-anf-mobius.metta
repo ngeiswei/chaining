@@ -140,6 +140,15 @@
 
 ;; Arity 2
 !(test
+  (anf-mobius (Cons x₁ (Cons x₂ Nil)) (, (Cons 0 Nil) (Cons ⊤ Nil)))
+  𝕋)
+!(test
+  (anf-mobius (Cons x₁ (Cons x₂ Nil)) (, (Cons 2 Nil) (Cons ⊤ Nil)))
+  x₂)
+!(test
+  (anf-mobius (Cons x₁ (Cons x₂ Nil)) (, (Cons 0 (Cons 2 Nil)) (Cons ⊤ (Cons ⊥ Nil))))
+  (⊻ x₂ 𝕋))
+!(test
   (anf-mobius (Cons x₁ (Cons x₂ Nil)) (, (Cons 0 (Cons 2 Nil)) (Cons ⊤ (Cons ⊤ Nil))))
   𝕋)
 !(test
