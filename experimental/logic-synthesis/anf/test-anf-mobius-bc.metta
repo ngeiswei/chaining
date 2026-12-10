@@ -121,9 +121,23 @@
 !(bc &ab
      (MkBudget 20 10)
      (: $prf (≗ map
-                (⊻ x₁ 𝕋)
+                (⊻ x₀ 𝕋)
                 (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
                 (Cons ⊤ (Cons ⊤ (Cons ⊥ (Cons ⊥ Nil)))))))
+;; NEXT: find out why find a proof for something that is obviously wrong
+!(bc &ab
+     (MkBudget 20 10)
+     (: $prf (≗ map
+                (⊻ 𝕋 𝕋)
+                (Cons 0 (Cons 2 Nil))
+                (Cons ⊤ (Cons ⊥ Nil)))))
+;; NEXT: also unsound
+;; !(bc &ab
+;;      (MkBudget 20 10)
+;;      (: $prf (≗ map
+;;                 (⊻ 𝔽 (⊻ 𝕋 𝕋))
+;;                 (Cons 0 (Cons 1 (Cons 2 (Cons 3 Nil))))
+;;                 (Cons ⊤ (Cons ⊤ (Cons ⊥ (Cons ⊥ Nil)))))))
 ;; !(bc &ab
 ;;      (MkBudget 20 10)
 ;;      (: $prf (≗ map
