@@ -123,11 +123,10 @@ constants are also handled by the recursion itself: an all-true
 cofactor contributes the empty cube, which absorbs the terms containing
 the split variable.
 
-The whole computation is carried out on formulas.  `bcf-primes` is the
+The whole computation is carried out on formulas.  `bcf` is the
 recursion over the truth table and returns the disjunction of prime
-implicants directly; it never builds a list of cubes.  `bcf` is the
-public entry point and returns the same formula.  The key operations are
-the ones the code names:
+implicants directly; it never builds a list of cubes.  The key
+operations are the ones the code names:
 
 | Operation | Meaning |
 |---|---|
@@ -139,8 +138,7 @@ the ones the code names:
 | `bcf-products-formula` | term-by-term product of two formulas |
 | `bcf-absrel-formula` | delete from one formula the terms absorbed by another |
 | `bcf-prefix-formula` | multiply every term of a formula by one literal |
-| `bcf-primes` | the recursion, returning the absorbed and sorted formula |
-| `bcf` | the public entry point, returning the same formula |
+| `bcf` | the recursion, returning the absorbed and sorted formula |
 
 Lists occur only in the truth table itself (its output column, and the
 unused index column), which has to be traversed to split it into its

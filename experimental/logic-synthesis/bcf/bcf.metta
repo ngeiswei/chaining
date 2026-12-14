@@ -75,9 +75,9 @@
 ;; x₁, x₂, x₃, the cube ¬x₁ ∧ x₃ is (∧ (¬ x₁) x₃).
 ;;
 ;; Every intermediate sum of products is kept in this representation.
-;; bcf-primes does not build lists of cubes: it recurses over the truth
-;; table and operates on formulas directly.  The only lists in the file
-;; are the truth table itself (its output column, and the unused index
+;; bcf does not build lists of cubes: it recurses over the truth table
+;; and operates on formulas directly.  The only lists in the file are
+;; the truth table itself (its output column, and the unused index
 ;; column), split into the even and odd entries at each step.
 
 ;; Dispatch on expressions
@@ -387,12 +387,12 @@
 ;; The Blake canonical form
 ;; ------------------------
 ;;
-;; bcf-primes is recursive over the truth table, and returns the
-;; disjunction of prime implicants directly: every intermediate result is
-;; a formula.  It splits the output column along the least significant
+;; bcf is recursive over the truth table, and returns the disjunction
+;; of prime implicants directly: every intermediate result is a
+;; formula.  It splits the output column along the least significant
 ;; variable into the cofactors f₀ (even positions, x = 0) and f₁ (odd
-;; positions, x = 1), computes their prime implicants, and combines them
-;; as in Brown's equations (3.15)-(3.18):
+;; positions, x = 1), computes their prime implicants, and combines
+;; them as in Brown's equations (3.15)-(3.18):
 ;;
 ;;   H = BCF(f₀) × BCF(f₁)                (x-free primes)
 ;;   G = ¬x · BCF(f₀) ⊎ x · BCF(f₁)        (primes containing x or ¬x)
@@ -408,25 +408,18 @@
 ;; has none.  (A single output with variables left would describe an
 ;; incomplete truth table, which this function deliberately does not
 ;; support.)
-(= (bcf-primes Nil (, $indices (Cons $o Nil)))
+(= (bcf Nil (, $indices (Cons $o Nil)))
    (if (== $o ⊤)
        𝕋
        𝔽))
 
-(= (bcf-primes (Cons $v $vs) (, $indices (Cons $o₀ (Cons $o₁ $os))))
+(= (bcf (Cons $v $vs) (, $indices (Cons $o₀ (Cons $o₁ $os))))
    (let* (;; the two cofactor tables
-          ($f₀ (bcf-primes $vs (, $indices (Cons $o₀ (bcf-evens $os)))))
-          ($f₁ (bcf-primes $vs (, $indices (Cons $o₁ (bcf-odds $os)))))
+          ($f₀ (bcf $vs (, $indices (Cons $o₀ (bcf-evens $os)))))
+          ($f₁ (bcf $vs (, $indices (Cons $o₁ (bcf-odds $os)))))
           ;; x-free prime implicants
           ($h (bcf-absorb (bcf-products-formula $f₀ $f₁)))
           ;; primes containing the split variable
           ($g₀ (bcf-prefix-formula $v (bcf-absrel-formula $f₁ $f₀)))
           ($g₁ (bcf-prefix-formula (¬ $v) (bcf-absrel-formula $f₀ $f₁))))
      (bcf-absorb (bcf-merge-formulas $h (bcf-merge-formulas $g₀ $g₁)))))
-
-;; bcf is the public entry point: the same disjunction of prime
-;; implicants, under the name of the normal form.  bcf-primes is the
-;; recursion itself, so that its result can be read as "the prime
-;; implicants of the truth table", already as a formula.
-(= (bcf $vars $table)
-   (bcf-primes $vars $table))

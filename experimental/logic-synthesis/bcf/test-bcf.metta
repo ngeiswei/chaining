@@ -5,9 +5,8 @@
 ;;
 ;;   sh ~/Work/TrueAGI/PeTTa/run.sh ./test-bcf.metta
 ;;
-;; bcf-primes is recursive over the truth table and keeps every
-;; intermediate sum of products as a formula; bcf is the public entry
-;; point returning the same formula.  The unit tests below check the cube
+;; bcf is recursive over the truth table and keeps every intermediate
+;; sum of products as a formula.  The unit tests below check the cube
 ;; and formula operations one by one, then a few exact formulas.  The
 ;; property tests check, for a whole family of truth tables, that the
 ;; formula computed by bcf
@@ -228,15 +227,6 @@
              (∨ (∧ (¬ x₁) x₂)
                 (∧ (¬ x₁) (¬ x₃))))))
 
-;; bcf-primes itself returns the disjunction of prime implicants, and
-;; bcf is the same function under the name of the normal form.
-!(test (bcf-primes (bcf-test-vars3)
-                   (, Nil (Cons ⊥ (Cons ⊥ (Cons ⊥ (Cons ⊤
-                           (Cons ⊥ (Cons ⊤ (Cons ⊤ (Cons ⊤ Nil))))))))))
-       (∨ (∧ x₁ x₂) (∨ (∧ x₁ x₃) (∧ x₂ x₃))))
-!(test (bcf (bcf-test-vars2) (, Nil (Cons ⊥ (Cons ⊤ (Cons ⊤ (Cons ⊥ Nil))))))
-       (bcf-primes (bcf-test-vars2) (, Nil (Cons ⊥ (Cons ⊤ (Cons ⊤ (Cons ⊥ Nil)))))))
-
 ;; Property tests
 ;; ==============
 ;;
@@ -410,7 +400,7 @@
 
 ;; Number of failed checks for one truth table.
 (= (bcf-test-table $vars $outputs)
-   (let* (($formula (bcf-primes $vars (, (bcf-test-range 0 (bcf-test-length $outputs))
+   (let* (($formula (bcf $vars (, (bcf-test-range 0 (bcf-test-length $outputs))
                                         $outputs))))
      (#+ (bcf-test-row-failures $formula $outputs $vars 0)
          (#+ (if (bcf-test-antichain? $formula) 0 1)
