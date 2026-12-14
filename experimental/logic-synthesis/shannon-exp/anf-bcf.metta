@@ -1,4 +1,4 @@
-;; anf-bcf: one Shannon recursion, two normal forms
+;; shannon-exp: one Shannon recursion, two normal forms
 ;; ================================================
 ;;
 ;; The generic divide-and-conquer algorithm lives in shannon.metta.  This
