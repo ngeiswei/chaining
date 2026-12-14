@@ -138,6 +138,16 @@
 !(test (bcf-absorb (∨ (∧ x₁ x₂) (∧ (¬ x₁) x₂)))
        (∨ (∧ x₁ x₂) (∧ (¬ x₁) x₂)))
 
+;; Absorption returns its terms already sorted by @<, whatever the order
+;; of its input.
+!(test (bcf-absorb (∨ x₂ x₁)) (∨ x₁ x₂))
+!(test (bcf-absorb (∨ (∧ (¬ x₁) x₂) (∧ x₁ x₂)))
+       (∨ (∧ x₁ x₂) (∧ (¬ x₁) x₂)))
+!(test (bcf-absorb (∨ (∧ (¬ x₁) x₂) (∧ x₁ (¬ x₂))))
+       (∨ (∧ x₁ (¬ x₂)) (∧ (¬ x₁) x₂)))
+!(test (bcf-absorb (∨ x₃ (∨ x₁ (∨ x₂ x₁))))
+       (∨ x₁ (∨ x₂ x₃)))
+
 ;; Prefixing and relative absorption
 ;; ---------------------------------
 !(test (bcf-prefix-formula x₀ (∨ 𝕋 x₁)) (∨ x₀ (∧ x₀ x₁)))
@@ -159,16 +169,6 @@
 !(test (bcf-products-formula (∨ x₁ x₂) 𝕋) (∨ x₁ x₂))
 !(test (bcf-products-formula (∨ x₁ x₂) (∨ (¬ x₁) x₃))
        (∨ (∧ x₁ x₃) (∨ (∧ (¬ x₁) x₂) (∧ x₂ x₃))))
-
-;; Sorting
-;; -------
-!(test (bcf-sort 𝔽) 𝔽)
-!(test (bcf-sort x₁) x₁)
-!(test (bcf-sort (∨ x₂ x₁)) (∨ x₁ x₂))
-!(test (bcf-sort (∨ (∧ (¬ x₁) x₂) (∧ x₁ (¬ x₂))))
-       (∨ (∧ x₁ (¬ x₂)) (∧ (¬ x₁) x₂)))
-!(test (bcf-sort (∨ x₃ (∨ x₁ (∨ x₂ x₁))))
-       (∨ x₁ (∨ x₂ x₃)))
 
 ;; Exact Blake canonical forms
 ;; ===========================

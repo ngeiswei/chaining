@@ -276,9 +276,27 @@
                𝔽
                $f))))
 
+;; Insert a cube in a formula whose terms are sorted by @<.
+(= (bcf-insert-term $c $f)
+   (if (== $f 𝔽)
+       $c
+       (if (bcf-disjunction? $f)
+           (if (== $c (bcf-first-term $f))
+               $f
+               (if (@< $c (bcf-first-term $f))
+                   (∨ $c $f)
+                   (bcf-disjoin-cube (bcf-first-term $f)
+                                     (bcf-insert-term $c (bcf-rest-terms $f)))))
+           (if (== $c $f)
+               $f
+               (if (@< $c $f)
+                   (∨ $c $f)
+                   (∨ $f $c))))))
+
 ;; Absorption: keep only the maximal terms, deleting every term covered
-;; by another one.  Inserting the terms one after the other also removes
-;; duplicates, so the result is the unique maximal antichain.
+;; by another one.  The terms are inserted in @< order, so the result is
+;; both the unique maximal antichain and sorted: every formula returned
+;; by bcf-absorb is absorbed and sorted.
 ;;
 ;; Absorption is the ABS operator of Brown, equation (3.15): ABS(F) is
 ;; the formula obtained from F by deleting all absorbed terms.
@@ -291,8 +309,10 @@
              (if (bcf-covered-by-formula $r $c)
                  ;; $c is absorbed by a term already kept.
                  $r
-                 ;; Keep $c, and drop the terms it absorbs.
-                 (bcf-disjoin-cube $c (bcf-drop-covered-by-formula $c $r))))
+                 ;; Keep $c, in its @< position, and drop the terms it
+                 ;; absorbs.  $r is sorted by induction, and removing
+                 ;; terms preserves that order.
+                 (bcf-insert-term $c (bcf-drop-covered-by-formula $c $r))))
            $f)))
 
 ;; Prefix a literal to every term of a formula: the sum ¬x · P or
@@ -350,32 +370,6 @@
                   (bcf-products-formula (bcf-rest-terms $f) $g))
                (bcf-products-with-term $f $g)))))
 
-;; Insert a cube in a formula whose terms are sorted by @<.
-(= (bcf-insert-term $c $f)
-   (if (== $f 𝔽)
-       $c
-       (if (bcf-disjunction? $f)
-           (if (== $c (bcf-first-term $f))
-               $f
-               (if (@< $c (bcf-first-term $f))
-                   (∨ $c $f)
-                   (bcf-disjoin-cube (bcf-first-term $f)
-                                     (bcf-insert-term $c (bcf-rest-terms $f)))))
-           (if (== $c $f)
-               $f
-               (if (@< $c $f)
-                   (∨ $c $f)
-                   (∨ $f $c))))))
-
-;; Sort the terms of a formula by @<, so that the formula is canonical.
-(= (bcf-sort $f)
-   (if (== $f 𝔽)
-       𝔽
-       (if (bcf-disjunction? $f)
-           (bcf-insert-term (bcf-first-term $f)
-                            (bcf-sort (bcf-rest-terms $f)))
-           $f)))
-
 ;; Splitting the truth table
 ;; -------------------------
 
@@ -406,8 +400,8 @@
 ;; A term x · p of G is dropped when p is already an implicant of f₀,
 ;; because then an x-free implicant covers x · p; symmetrically for
 ;; ¬x · p.  This is the ABSREL of G by ABS(H).  Finally the surviving
-;; candidates are absorbed (ABS) and sorted, so that the result is in
-;; canonical order.
+;; candidates are absorbed (ABS), which returns them sorted, so that the
+;; result is in canonical order.
 ;;
 ;; Base case: a single output with no variable left.  The constant true
 ;; has the empty cube 𝕋 as its only prime implicant; the constant false
@@ -428,7 +422,7 @@
           ;; primes containing the split variable
           ($g₀ (bcf-prefix-formula $v (bcf-absrel-formula $f₁ $f₀)))
           ($g₁ (bcf-prefix-formula (¬ $v) (bcf-absrel-formula $f₀ $f₁))))
-     (bcf-sort (bcf-absorb (bcf-merge-formulas $h (bcf-merge-formulas $g₀ $g₁))))))
+     (bcf-absorb (bcf-merge-formulas $h (bcf-merge-formulas $g₀ $g₁)))))
 
 ;; bcf is the public entry point: the same disjunction of prime
 ;; implicants, under the name of the normal form.  bcf-primes is the

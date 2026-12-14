@@ -135,11 +135,10 @@ the ones the code names:
 | `bcf-insert-literal` | insert a literal in a cube, keeping it ordered, or `𝔽` on conflict |
 | `bcf-cube-product` | conjunction of two cubes, or `𝔽` if they conflict |
 | `bcf-merge-formulas` | disjunction of two formulas |
-| `bcf-absorb` | keep only the maximal terms (the absorbed-free sum) |
+| `bcf-absorb` | keep only the maximal terms, in `@<` order |
 | `bcf-products-formula` | term-by-term product of two formulas |
 | `bcf-absrel-formula` | delete from one formula the terms absorbed by another |
 | `bcf-prefix-formula` | multiply every term of a formula by one literal |
-| `bcf-sort` | sort the terms of a formula by `@<` |
 | `bcf-primes` | the recursion, returning the absorbed and sorted formula |
 | `bcf` | the public entry point, returning the same formula |
 
