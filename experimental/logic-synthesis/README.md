@@ -4,3 +4,13 @@ Backward-chaining experiments to synthesize Boolean expressions in
 various normal forms such as [algebraic normal
 form](https://en.wikipedia.org/wiki/Algebraic_normal_form), given
 partial or complete truth tables.
+
+## Experiments
+
+- [anf/](anf/) — Möbius transform of a complete truth table to algebraic
+  normal form.
+- [bcf/](bcf/) — recursive computation of the Blake canonical form
+  (all prime implicants) from a complete truth table.
+- [anf-bcf/](anf-bcf/) — one generic Shannon recursion specializing to
+  ANF and BCF, with the four disjunction/majority/parity/multiplex
+  benchmarks in both normal forms.
