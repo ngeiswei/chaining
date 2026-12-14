@@ -26,6 +26,12 @@ with the consensus term `d0·d1`, which a minimal sum deletes.
 - [test-bcf.metta](test-bcf.metta) — unit tests, exhaustive tests for
   all functions of arity up to 3, and property tests for larger
   functions (parity, majority, disjunction, multiplexer).
+- Problem benchmarks, mirroring the corresponding `test-anf-mobius-*`
+  files: [test-bcf-disjunction.metta](test-bcf-disjunction.metta),
+  [test-bcf-majority.metta](test-bcf-majority.metta),
+  [test-bcf-parity.metta](test-bcf-parity.metta) and
+  [test-bcf-multiplex.metta](test-bcf-multiplex.metta).  Each is driven
+  by its `(N)` and prints the computed formula.
 
 Run the tests from this directory (lists appear in the test helpers only
 to build and read the truth tables):
