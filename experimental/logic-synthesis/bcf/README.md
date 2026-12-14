@@ -26,6 +26,12 @@ with the consensus term `d0·d1`, which a minimal sum deletes.
 - [test-bcf.metta](test-bcf.metta) — unit tests, exhaustive tests for
   all functions of arity up to 3, and property tests for larger
   functions (parity, majority, disjunction, multiplexer).
+- [test-bcf-grapher.metta](test-bcf-grapher.metta) — a
+  self-contained copy of the implementation and all of the tests, for
+  loading as one program in
+  [MeTTaGrapher](https://mestto.github.io/MeTTa-Grapher/); it replaces
+  `@<` with a portable `bcf-before?` because TSMeTTa does not expose
+  `@<`.
 - Problem benchmarks, mirroring the corresponding `test-anf-mobius-*`
   files: [test-bcf-disjunction.metta](test-bcf-disjunction.metta),
   [test-bcf-majority.metta](test-bcf-majority.metta),
@@ -139,11 +145,11 @@ operations are the ones the code names:
 | `bcf-covers q p` | every literal of `q` is a literal of `p` (q covers p) |
 | `bcf-insert-literal` | insert a literal in a cube, keeping it ordered, or `𝔽` on conflict |
 | `bcf-cube-product` | conjunction of two cubes, or `𝔽` if they conflict |
-| `bcf-merge-formulas` | disjunction of two formulas |
-| `bcf-absorb` | keep only the maximal terms, in `@<` order |
-| `bcf-products-formula` | term-by-term product of two formulas |
-| `bcf-absrel-formula` | delete from one formula the terms absorbed by another |
-| `bcf-prefix-formula` | multiply every term of a formula by one literal |
+| `bcf-merge` | disjunction of two formulas |
+| `bcf-abs` | keep only the maximal terms, in `@<` order |
+| `bcf-products` | term-by-term product of two formulas |
+| `bcf-absrel` | delete from one formula the terms absorbed by another |
+| `bcf-prefix` | multiply every term of a formula by one literal |
 | `bcf` | the recursion, returning the absorbed and sorted formula |
 
 Lists occur only in the truth table itself (its output column, and the

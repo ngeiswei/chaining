@@ -245,30 +245,30 @@
 
 ;; The disjunction of two formulas, the terms of $f followed by the
 ;; terms of $g.
-(= (bcf-merge-formulas $f $g)
+(= (bcf-merge $f $g)
    (if (== $f 𝔽)
        $g
        (if (bcf-disjunction? $f)
            (bcf-disjoin-cube (bcf-first-term $f)
-                             (bcf-merge-formulas (bcf-rest-terms $f) $g))
+                             (bcf-merge (bcf-rest-terms $f) $g))
            (bcf-disjoin-cube $f $g))))
 
 ;; Does a term of the formula $f cover the cube $c?
-(= (bcf-covered-by-formula $f $c)
+(= (bcf-covered-by $f $c)
    (if (== $f 𝔽)
        False
        (if (bcf-disjunction? $f)
            (or (bcf-covers (bcf-first-term $f) $c)
-               (bcf-covered-by-formula (bcf-rest-terms $f) $c))
+               (bcf-covered-by (bcf-rest-terms $f) $c))
            (bcf-covers $f $c))))
 
 ;; Remove from the formula $f every term covered by the cube $c.
-(= (bcf-drop-covered-by-formula $c $f)
+(= (bcf-drop-covered-by $c $f)
    (if (== $f 𝔽)
        𝔽
        (if (bcf-disjunction? $f)
            (let* (($d (bcf-first-term $f))
-                  ($r (bcf-drop-covered-by-formula $c (bcf-rest-terms $f))))
+                  ($r (bcf-drop-covered-by $c (bcf-rest-terms $f))))
              (if (bcf-covers $c $d)
                  $r
                  (bcf-disjoin-cube $d $r)))
@@ -296,48 +296,48 @@
 ;; Absorption: keep only the maximal terms, deleting every term covered
 ;; by another one.  The terms are inserted in @< order, so the result is
 ;; both the unique maximal antichain and sorted: every formula returned
-;; by bcf-absorb is absorbed and sorted.
+;; by bcf-abs is absorbed and sorted.
 ;;
 ;; Absorption is the ABS operator of Brown, equation (3.15): ABS(F) is
 ;; the formula obtained from F by deleting all absorbed terms.
-(= (bcf-absorb $f)
+(= (bcf-abs $f)
    (if (== $f 𝔽)
        𝔽
        (if (bcf-disjunction? $f)
            (let* (($c (bcf-first-term $f))
-                  ($r (bcf-absorb (bcf-rest-terms $f))))
-             (if (bcf-covered-by-formula $r $c)
+                  ($r (bcf-abs (bcf-rest-terms $f))))
+             (if (bcf-covered-by $r $c)
                  ;; $c is absorbed by a term already kept.
                  $r
                  ;; Keep $c, in its @< position, and drop the terms it
                  ;; absorbs.  $r is sorted by induction, and removing
                  ;; terms preserves that order.
-                 (bcf-insert-term $c (bcf-drop-covered-by-formula $c $r))))
+                 (bcf-insert-term $c (bcf-drop-covered-by $c $r))))
            $f)))
 
 ;; Prefix a literal to every term of a formula: the sum ¬x · P or
 ;; x · P.
-(= (bcf-prefix-formula $l $f)
+(= (bcf-prefix $l $f)
    (if (== $f 𝔽)
        𝔽
        (if (bcf-disjunction? $f)
            (bcf-disjoin-cube (bcf-conjoin $l (bcf-first-term $f))
-                             (bcf-prefix-formula $l (bcf-rest-terms $f)))
+                             (bcf-prefix $l (bcf-rest-terms $f)))
            (bcf-conjoin $l $f))))
 
 ;; ABSREL(P, Q): delete from the formula P the terms covered by a term
 ;; of the formula Q.  This is the relative absorption operator of Brown,
 ;; defined just before equation (3.18).
-(= (bcf-absrel-formula $f $g)
+(= (bcf-absrel $f $g)
    (if (== $f 𝔽)
        𝔽
        (if (bcf-disjunction? $f)
            (let* (($c (bcf-first-term $f))
-                  ($r (bcf-absrel-formula (bcf-rest-terms $f) $g)))
-             (if (bcf-covered-by-formula $g $c)
+                  ($r (bcf-absrel (bcf-rest-terms $f) $g)))
+             (if (bcf-covered-by $g $c)
                  $r
                  (bcf-disjoin-cube $c $r)))
-           (if (bcf-covered-by-formula $g $f)
+           (if (bcf-covered-by $g $f)
                𝔽
                $f))))
 
@@ -359,15 +359,15 @@
                  $p)))))
 
 ;; The term-by-term product of two formulas.
-(= (bcf-products-formula $f $g)
+(= (bcf-products $f $g)
    (if (== $f 𝔽)
        𝔽
        (if (== $g 𝔽)
            𝔽
            (if (bcf-disjunction? $f)
-               (bcf-merge-formulas
+               (bcf-merge
                   (bcf-products-with-term (bcf-first-term $f) $g)
-                  (bcf-products-formula (bcf-rest-terms $f) $g))
+                  (bcf-products (bcf-rest-terms $f) $g))
                (bcf-products-with-term $f $g)))))
 
 ;; Splitting the truth table
@@ -419,8 +419,8 @@
           ($f₀ (bcf $vs (, $indices (Cons $o₀ (bcf-evens $os)))))
           ($f₁ (bcf $vs (, $indices (Cons $o₁ (bcf-odds $os)))))
           ;; x-free prime implicants
-          ($h (bcf-absorb (bcf-products-formula $f₀ $f₁)))
+          ($h (bcf-abs (bcf-products $f₀ $f₁)))
           ;; primes containing the split variable
-          ($g₀ (bcf-prefix-formula $v (bcf-absrel-formula $f₁ $f₀)))
-          ($g₁ (bcf-prefix-formula (¬ $v) (bcf-absrel-formula $f₀ $f₁))))
-     (bcf-absorb (bcf-merge-formulas $h (bcf-merge-formulas $g₀ $g₁)))))
+          ($g₀ (bcf-prefix $v (bcf-absrel $f₁ $f₀)))
+          ($g₁ (bcf-prefix (¬ $v) (bcf-absrel $f₀ $f₁))))
+     (bcf-abs (bcf-merge $h (bcf-merge $g₀ $g₁)))))

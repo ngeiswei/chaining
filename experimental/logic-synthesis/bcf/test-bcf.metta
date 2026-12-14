@@ -108,65 +108,65 @@
 !(test (bcf-disjoin-cube x₁ x₂) (∨ x₁ x₂))
 !(test (bcf-disjoin-cube x₁ (∨ x₂ x₃)) (∨ x₁ (∨ x₂ x₃)))
 
-!(test (bcf-merge-formulas 𝔽 (∨ x₁ x₂)) (∨ x₁ x₂))
-!(test (bcf-merge-formulas (∨ x₁ x₂) 𝔽) (∨ x₁ x₂))
-!(test (bcf-merge-formulas x₁ x₂) (∨ x₁ x₂))
-!(test (bcf-merge-formulas (∨ x₁ x₂) (∨ x₃ x₄))
+!(test (bcf-merge 𝔽 (∨ x₁ x₂)) (∨ x₁ x₂))
+!(test (bcf-merge (∨ x₁ x₂) 𝔽) (∨ x₁ x₂))
+!(test (bcf-merge x₁ x₂) (∨ x₁ x₂))
+!(test (bcf-merge (∨ x₁ x₂) (∨ x₃ x₄))
        (∨ x₁ (∨ x₂ (∨ x₃ x₄))))
 
-!(test (bcf-covered-by-formula 𝔽 x₁) False)
-!(test (bcf-covered-by-formula 𝕋 x₁) True)
-!(test (bcf-covered-by-formula x₁ x₁) True)
-!(test (bcf-covered-by-formula x₁ (∧ x₁ x₂)) True)
-!(test (bcf-covered-by-formula (∧ x₁ x₂) x₁) False)
-!(test (bcf-covered-by-formula (∨ x₂ (∧ x₁ x₂)) x₁) False)
-!(test (bcf-covered-by-formula (∨ x₂ (∧ x₁ x₂)) (∧ x₁ (∧ x₂ x₃))) True)
+!(test (bcf-covered-by 𝔽 x₁) False)
+!(test (bcf-covered-by 𝕋 x₁) True)
+!(test (bcf-covered-by x₁ x₁) True)
+!(test (bcf-covered-by x₁ (∧ x₁ x₂)) True)
+!(test (bcf-covered-by (∧ x₁ x₂) x₁) False)
+!(test (bcf-covered-by (∨ x₂ (∧ x₁ x₂)) x₁) False)
+!(test (bcf-covered-by (∨ x₂ (∧ x₁ x₂)) (∧ x₁ (∧ x₂ x₃))) True)
 
-!(test (bcf-drop-covered-by-formula x₁ 𝔽) 𝔽)
-!(test (bcf-drop-covered-by-formula x₁ x₂) x₂)
-!(test (bcf-drop-covered-by-formula x₁ (∧ x₁ x₂)) 𝔽)
-!(test (bcf-drop-covered-by-formula x₁ (∨ x₂ (∧ x₁ x₂))) x₂)
+!(test (bcf-drop-covered-by x₁ 𝔽) 𝔽)
+!(test (bcf-drop-covered-by x₁ x₂) x₂)
+!(test (bcf-drop-covered-by x₁ (∧ x₁ x₂)) 𝔽)
+!(test (bcf-drop-covered-by x₁ (∨ x₂ (∧ x₁ x₂))) x₂)
 
 ;; Absorption
 ;; ----------
-!(test (bcf-absorb 𝔽) 𝔽)
-!(test (bcf-absorb x₁) x₁)
-!(test (bcf-absorb (∨ x₁ (∧ x₁ x₂))) x₁)
-!(test (bcf-absorb (∨ (∧ x₁ x₂) x₁)) x₁)
-!(test (bcf-absorb (∨ x₁ x₁)) x₁)
-!(test (bcf-absorb (∨ (∧ x₁ x₂) (∧ (¬ x₁) x₂)))
+!(test (bcf-abs 𝔽) 𝔽)
+!(test (bcf-abs x₁) x₁)
+!(test (bcf-abs (∨ x₁ (∧ x₁ x₂))) x₁)
+!(test (bcf-abs (∨ (∧ x₁ x₂) x₁)) x₁)
+!(test (bcf-abs (∨ x₁ x₁)) x₁)
+!(test (bcf-abs (∨ (∧ x₁ x₂) (∧ (¬ x₁) x₂)))
        (∨ (∧ x₁ x₂) (∧ (¬ x₁) x₂)))
 
 ;; Absorption returns its terms already sorted by @<, whatever the order
 ;; of its input.
-!(test (bcf-absorb (∨ x₂ x₁)) (∨ x₁ x₂))
-!(test (bcf-absorb (∨ (∧ (¬ x₁) x₂) (∧ x₁ x₂)))
+!(test (bcf-abs (∨ x₂ x₁)) (∨ x₁ x₂))
+!(test (bcf-abs (∨ (∧ (¬ x₁) x₂) (∧ x₁ x₂)))
        (∨ (∧ x₁ x₂) (∧ (¬ x₁) x₂)))
-!(test (bcf-absorb (∨ (∧ (¬ x₁) x₂) (∧ x₁ (¬ x₂))))
+!(test (bcf-abs (∨ (∧ (¬ x₁) x₂) (∧ x₁ (¬ x₂))))
        (∨ (∧ x₁ (¬ x₂)) (∧ (¬ x₁) x₂)))
-!(test (bcf-absorb (∨ x₃ (∨ x₁ (∨ x₂ x₁))))
+!(test (bcf-abs (∨ x₃ (∨ x₁ (∨ x₂ x₁))))
        (∨ x₁ (∨ x₂ x₃)))
 
 ;; Prefixing and relative absorption
 ;; ---------------------------------
-!(test (bcf-prefix-formula x₀ (∨ 𝕋 x₁)) (∨ x₀ (∧ x₀ x₁)))
-!(test (bcf-prefix-formula x₀ x₁) (∧ x₀ x₁))
-!(test (bcf-prefix-formula (¬ x₀) 𝕋) (¬ x₀))
+!(test (bcf-prefix x₀ (∨ 𝕋 x₁)) (∨ x₀ (∧ x₀ x₁)))
+!(test (bcf-prefix x₀ x₁) (∧ x₀ x₁))
+!(test (bcf-prefix (¬ x₀) 𝕋) (¬ x₀))
 
-!(test (bcf-absrel-formula (∨ (∧ x₁ x₂) (∧ (¬ x₁) x₂)) x₁)
+!(test (bcf-absrel (∨ (∧ x₁ x₂) (∧ (¬ x₁) x₂)) x₁)
        (∧ (¬ x₁) x₂))
-!(test (bcf-absrel-formula (∨ (∧ x₁ x₂) (∧ (¬ x₁) x₂)) (¬ x₁))
+!(test (bcf-absrel (∨ (∧ x₁ x₂) (∧ (¬ x₁) x₂)) (¬ x₁))
        (∧ x₁ x₂))
-!(test (bcf-absrel-formula (∨ (∧ x₁ x₂) (∧ (¬ x₁) x₂)) 𝔽)
+!(test (bcf-absrel (∨ (∧ x₁ x₂) (∧ (¬ x₁) x₂)) 𝔽)
        (∨ (∧ x₁ x₂) (∧ (¬ x₁) x₂)))
 
 ;; Term-by-term products of formulas
 ;; ---------------------------------
-!(test (bcf-products-formula 𝔽 (∨ x₁ x₂)) 𝔽)
-!(test (bcf-products-formula (∨ x₁ x₂) 𝔽) 𝔽)
-!(test (bcf-products-formula 𝕋 (∨ x₁ x₂)) (∨ x₁ x₂))
-!(test (bcf-products-formula (∨ x₁ x₂) 𝕋) (∨ x₁ x₂))
-!(test (bcf-products-formula (∨ x₁ x₂) (∨ (¬ x₁) x₃))
+!(test (bcf-products 𝔽 (∨ x₁ x₂)) 𝔽)
+!(test (bcf-products (∨ x₁ x₂) 𝔽) 𝔽)
+!(test (bcf-products 𝕋 (∨ x₁ x₂)) (∨ x₁ x₂))
+!(test (bcf-products (∨ x₁ x₂) 𝕋) (∨ x₁ x₂))
+!(test (bcf-products (∨ x₁ x₂) (∨ (¬ x₁) x₃))
        (∨ (∧ x₁ x₃) (∨ (∧ (¬ x₁) x₂) (∧ x₂ x₃))))
 
 ;; Exact Blake canonical forms
@@ -344,7 +344,7 @@
        (let* (($k (bcf-test-consensus $c $d)))
          (if (== $k 𝔽)
              False
-             (bcf-covered-by-formula $f $k)))
+             (bcf-covered-by $f $k)))
        True))
 
 ;; Is the formula syllogistic?  Check every unordered pair of terms,
@@ -376,7 +376,7 @@
    (if (== $f 𝔽)
        True
        (if (bcf-disjunction? $f)
-           (and (not (bcf-covered-by-formula (bcf-rest-terms $f)
+           (and (not (bcf-covered-by (bcf-rest-terms $f)
                                              (bcf-first-term $f)))
                 (bcf-test-antichain? (bcf-rest-terms $f)))
            True)))
