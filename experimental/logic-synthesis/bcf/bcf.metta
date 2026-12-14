@@ -412,7 +412,8 @@
    (if (== $o ⊤)
        𝕋
        𝔽))
-
+;; Recursive step.  Note that in the body of bcf, $f₀ and $f₁
+;; represents BCF(f₀) and BCF(f₁) respectively, not f₀ and f₁.
 (= (bcf (Cons $v $vs) (, $indices (Cons $o₀ (Cons $o₁ $os))))
    (let* (;; the two cofactor tables
           ($f₀ (bcf $vs (, $indices (Cons $o₀ (bcf-evens $os)))))
