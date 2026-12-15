@@ -14,3 +14,6 @@ partial or complete truth tables.
 - [shannon/](shannon/) — one generic Shannon recursion specializing to
   ANF, BCF and a multi-level ROBDD, with the four disjunction,
   majority, parity and multiplex benchmarks.
+
+- [curtis/](curtis/) — recursive Ashenhurst decomposition and two-block
+  bi-decomposition for minimal factored forms (small exact-search prototype).
