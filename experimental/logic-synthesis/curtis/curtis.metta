@@ -381,7 +381,7 @@
            (curtis-table-failures $formula (curtis-rest $outputs)
                                   $vars (#+ $i 1)))))
 
-(= (curtis-bi-validated $vars $outputs $candidate)
+(= (curtis-validated $vars $outputs $candidate)
    (if (== $candidate None)
        None
        (let* (($pair (curtis-some-value $candidate))
@@ -435,10 +435,10 @@
                                $nu)))
            (if (== $codes-list Nil)
                None
-               (Some (curtis-best-codes $allow-bi $B $F $classes $labels
+               (Some (curtis-best-codes $allow-bi $vars $outputs $B $F $classes $labels
                                         $codes-list $k $m (, 1000000000 𝔽))))))))
 
-(= (curtis-best-codes $allow-bi $B $F $classes $labels $codes-list $k $m $best)
+(= (curtis-best-codes $allow-bi $vars $outputs $B $F $classes $labels $codes-list $k $m $best)
    (if (== $codes-list Nil)
        $best
        (let* (($codes (curtis-first $codes-list))
@@ -453,8 +453,10 @@
                                     (curtis-code-map (curtis-code-vars $k)
                                                      $g-formulas)))
               ($candidate (, (curtis-literal-count $subst) $subst))
-              ($next (curtis-better $candidate $best)))
-         (curtis-best-codes $allow-bi $B $F $classes $labels
+              ($next (curtis-best-of
+                       (curtis-validated $vars $outputs (Some $candidate))
+                       $best)))
+         (curtis-best-codes $allow-bi $vars $outputs $B $F $classes $labels
                             (curtis-rest $codes-list) $k $m $next))))
 
 (= (curtis-mask-vars $want $mask $vars $i)
@@ -677,12 +679,12 @@
              None
              (let* (($b0 (, 1000000000 𝔽))
                     ($b1 (curtis-best-of
-                             (curtis-bi-validated $vars $outputs
+                             (curtis-validated $vars $outputs
                                (curtis-bi-or-candidate $n $sg $sh
                                                        $slen $glen $hlen $perm))
                              $b0))
                     ($b2 (curtis-best-of
-                             (curtis-bi-validated $vars $outputs
+                             (curtis-validated $vars $outputs
                                (curtis-bi-and-candidate $n $sg $sh
                                                         $slen $glen $hlen $perm))
                              $b1)))

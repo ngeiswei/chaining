@@ -57,8 +57,9 @@ already makes the output true.  All completions of those don't-cares are
 tried.  AND is the same construction applied to the complement of `f`.
 
 Every bi-decomposition candidate is evaluated against the original truth
-table before it is accepted, so an inconsistent completion cannot leak
-into the result.
+table before it is accepted, and every Ashenhurst substitution is checked
+after substituting the recursively synthesized `G` formulas, so an
+inconsistent completion or code assignment cannot leak into the result.
 
 ## Example
 
@@ -78,7 +79,7 @@ taking `B = {x₁,x₂}` gives cofactors `x₃∧x₄` for `00,01,10` and `1` fo
 with four literals.  The Shannon decision-tree formula has seven, because
 it duplicates `x₃∧x₄` in its two branches.
 
-## Comparison with ANF, BCF and ROBDD
+## Comparison with ANF, BCF, ROBDD and Curtis
 
 The table compares the four representations on the same complete truth
 tables.  **Size** is the number of literals in the returned formula
@@ -87,48 +88,48 @@ the numbers are comparable even though the connectives differ
 (`⊻` for ANF; `∧`, `∨`, `¬` for BCF, ROBDD and Curtis).  **Time** is the
 solver time measured with `current-time` around the algorithm call only;
 PeTTa startup and truth-table construction are excluded.  A dash means
-that the exhaustive Curtis search was not run because the previous N
-already exceeded 120 seconds.
+that the exhaustive Curtis search did not finish within the 40-second
+benchmark timeout; spot checks of the larger cases with a 120-second
+timeout and a 64 GB PeTTa stack limit did not change the outcome.
 
-All numbers are approximate and machine-dependent.
+All numbers are approximate and machine-dependent.  The Curtis sizes are
+the best results found by this search, not a proof of global minimality.
 
 ### Disjunction
 
 | N | ANF size | ANF time | BCF size | BCF time | ROBDD size | ROBDD time | Curtis size | Curtis time |
 |---|---|---|---|---|---|---|---|---|
-| 2 | 4 | 0.13 ms | 2 | 0.12 ms | 2 | 0.12 ms | 2 | 0.36 ms |
-| 3 | 12 | 0.23 ms | 3 | 0.32 ms | 3 | 0.21 ms | 3 | 1.06 ms |
-| 4 | 32 | 0.60 ms | 4 | 0.64 ms | 4 | 0.48 ms | 4 | 2.42 ms |
-| 5 | 80 | 1.50 ms | 5 | 1.24 ms | 5 | 1.14 ms | 5 | 6.04 ms |
-| 6 | 192 | 2.92 ms | 6 | 3.09 ms | 6 | 2.84 ms | 6 | 14.36 ms |
+| 2 | 4 | 0.18 ms | 2 | 0.16 ms | 2 | 0.15 ms | 2 | 0.53 ms |
+| 3 | 12 | 0.33 ms | 3 | 0.32 ms | 3 | 0.26 ms | 3 | 1.02 ms |
+| 4 | 32 | 0.53 ms | 4 | 0.53 ms | 4 | 0.47 ms | 4 | 2.47 ms |
+| 5 | 80 | 1.26 ms | 5 | 1.26 ms | 5 | 1.17 ms | 5 | 6.11 ms |
+| 6 | 192 | 3.66 ms | 6 | 2.97 ms | 6 | 2.87 ms | 6 | 14.42 ms |
 
 ### Majority
 
 | N | ANF size | ANF time | BCF size | BCF time | ROBDD size | ROBDD time | Curtis size | Curtis time |
 |---|---|---|---|---|---|---|---|---|
-| 2 | 2 | 0.12 ms | 2 | 0.12 ms | 2 | 0.13 ms | 2 | 0.38 ms |
-| 3 | 6 | 0.25 ms | 6 | 0.27 ms | 6 | 0.24 ms | 5 | 159.55 ms |
-| 4 | 16 | 0.69 ms | 12 | 0.74 ms | 11 | 0.75 ms | — | >120 s |
-| 5 | 50 | 2.00 ms | 30 | 2.77 ms | 24 | 1.89 ms | — | >120 s |
-| 6 | 60 | 5.44 ms | 60 | 9.40 ms | 43 | 5.16 ms | — | — |
+| 2 | 2 | 0.11 ms | 2 | 0.12 ms | 2 | 0.11 ms | 2 | 0.29 ms |
+| 3 | 6 | 0.26 ms | 6 | 0.30 ms | 6 | 0.29 ms | 5 | 174.08 ms |
+| 4 | 16 | 0.67 ms | 12 | 0.82 ms | 11 | 0.69 ms | — | >40 s |
+| 5 | 50 | 2.07 ms | 30 | 2.82 ms | 24 | 1.90 ms | — | >40 s |
 
 ### Parity
 
 | N | ANF size | ANF time | BCF size | BCF time | ROBDD size | ROBDD time | Curtis size | Curtis time |
 |---|---|---|---|---|---|---|---|---|
-| 2 | 2 | 0.13 ms | 4 | 0.20 ms | 4 | 0.12 ms | 4 | 9.09 ms |
-| 3 | 3 | 0.25 ms | 12 | 0.33 ms | 10 | 0.25 ms | 10 | 271.78 ms |
-| 4 | 4 | 0.68 ms | 32 | 1.26 ms | 22 | 0.69 ms | 8 | 8.05 s |
-| 5 | 5 | 2.01 ms | 80 | 5.95 ms | 46 | 2.02 ms | — | >120 s |
-| 6 | 6 | 5.87 ms | 192 | 33.82 ms | 94 | 5.68 ms | — | — |
+| 2 | 2 | 0.14 ms | 4 | 0.16 ms | 4 | 0.17 ms | 4 | 9.40 ms |
+| 3 | 3 | 0.31 ms | 12 | 0.38 ms | 10 | 0.26 ms | 10 | 325.18 ms |
+| 4 | 4 | 0.72 ms | 32 | 1.30 ms | 22 | 0.67 ms | 22 | 11.80 s |
+| 5 | 5 | 2.04 ms | 80 | 5.78 ms | 46 | 2.02 ms | — | >40 s |
 
 ### Multiplexer
 
 | N | ANF size | ANF time | BCF size | BCF time | ROBDD size | ROBDD time | Curtis size | Curtis time |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 5 | 0.18 ms | 6 | 0.20 ms | 4 | 0.21 ms | 4 | 144.13 ms |
-| 2 | 21 | 1.94 ms | 28 | 2.23 ms | 10 | 1.86 ms | — | >120 s |
-| 3 | 81 | 114.59 ms | 118 | 123.22 ms | 22 | 116.92 ms | — | — |
+| 1 | 5 | 0.18 ms | 6 | 0.20 ms | 4 | 0.19 ms | 4 | 152.20 ms |
+| 2 | 21 | 1.89 ms | 28 | 2.41 ms | 10 | 2.37 ms | — | >40 s |
+| 3 | 81 | 126.32 ms | 118 | 138.26 ms | 22 | 122.56 ms | — | >40 s |
 
 The comparison makes the trade-off clear: ANF/BCF/ROBDD have a fixed
 normal-form recursion whose time is essentially linear in the truth-table
@@ -171,6 +172,9 @@ For example, majority-of-three is now found in its 5-literal form
   problem tests on complete truth tables.  Their defaults are N=4, N=3,
   N=3 and N=1 respectively; larger N values are covered by the comparison
   table above.
+- `test-curtis-parity4.metta` — regression test for a parity-4 Ashenhurst
+  candidate that was previously accepted without substituting and checking
+  the `G` formulas.
 
 Run from this directory:
 
