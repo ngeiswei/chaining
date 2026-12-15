@@ -1,4 +1,4 @@
-;; Shared truth-table builders for the shannon-exp benchmarks
+;; Shared truth-table builders for the shannon benchmarks
 ;; ======================================================
 ;;
 ;; These are the same problem encodings as the anf and bcf benchmark
