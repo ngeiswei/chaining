@@ -11,6 +11,6 @@ partial or complete truth tables.
   normal form.
 - [bcf/](bcf/) — recursive computation of the Blake canonical form
   (all prime implicants) from a complete truth table.
-- [shannon-exp/](shannon-exp/) — generic Shannon recursion
-  specializing to ANF and BCF, with the four disjunction, majority,
-  parity and multiplex benchmarks in both normal forms.
+- [shannon-exp/](shannon-exp/) — one generic Shannon recursion
+  specializing to ANF, BCF and a multi-level ROBDD, with the four
+  disjunction, majority, parity and multiplex benchmarks.

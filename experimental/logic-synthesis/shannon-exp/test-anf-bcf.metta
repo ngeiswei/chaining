@@ -24,7 +24,9 @@
 ;; independent of the Shannon recursion, so it checks more than "the two
 ;; implementations agree on their recursion".
 
-!(import! &self ./anf-bcf.metta)
+!(import! &self ./shannon.metta)
+!(import! &self ./anf.metta)
+!(import! &self ./bcf.metta)
 
 ;; Basic list helpers for the truth tables and the oracle.
 (= (anf-bcf-test-first (Cons $x $xs)) $x)

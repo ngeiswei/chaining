@@ -1,14 +1,14 @@
 ;; Generic Shannon recursion
 ;; =========================
 ;;
-;; Both the Möbius transform for ANF and Brown's recursive multiplication
-;; for BCF have the same control structure: split a complete truth table
-;; along the least significant variable into its two cofactors, transform
-;; each cofactor recursively, and combine the two results with a rule
-;; supplied by the normal form.
+;; The Möbius transform for ANF, Brown's recursive multiplication for BCF,
+;; and the ROBDD construction in robdd.metta have the same control
+;; structure: split a complete truth table along the least significant
+;; variable into its two cofactors, transform each cofactor recursively,
+;; and combine the two results with a rule supplied by the normal form.
 ;;
 ;; This file contains only that control structure.  It knows nothing about
-;; ANF or BCF: the algebra is passed in.
+;; ANF, BCF or BDDs: the algebra is passed in.
 ;;
 ;;   shannon variables outputs combine one zero
 ;;
@@ -32,13 +32,15 @@
 ;;
 ;; and each algorithm supplies its own combine:
 ;;
-;;   ANF:  combine(x, A0, A1) = A0 ⊻ x·(A0 ⊻ A1)
-;;   BCF:  combine(x, P0, P1) = ABS(P0 × P1)
+;;   ANF:    combine(x, A0, A1) = A0 ⊻ x·(A0 ⊻ A1)
+;;   BCF:    combine(x, P0, P1) = ABS(P0 × P1)
 ;;                              ⊎ x·ABSREL(P1, P0)
 ;;                              ⊎ ¬x·ABSREL(P0, P1)
+;;   ROBDD:  combine(x, f0, f1) = f0 if f0 = f1, else (ite x f1 f0)
 ;;
-;; The ANF combine is linear over GF(2); the BCF combine is the nonlinear
-;; absorption/consensus combination of Brown's equations (3.15)-(3.18).
+;; No memoization is built in here.  Repeated cofactors are recomputed;
+;; the point of the exercise is the generic recursive scheme, and a
+;; reasoning engine can supply memoization as it would for any rule.
 
 ;; Entries at even positions: the cofactor x = 0.  The list is assumed to
 ;; have an even number of entries.

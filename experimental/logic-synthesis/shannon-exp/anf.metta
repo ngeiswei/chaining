@@ -30,10 +30,12 @@
 ;; Only positive literals occur.  Cubes are kept sorted by @<, and
 ;; anf-concat merges two sorted formulas while cancelling equal cubes.
 ;;
-;; This file is self-contained on purpose: anf-mobius.metta imports a
-;; Prolog helper by a working-directory-relative path, which does not
-;; resolve when the file is loaded from this sibling folder.  The few ANF
-;; formula operations needed here are therefore restated locally.
+;; The generic recursion is in shannon.metta.  The ANF formula operations
+;; are restated locally on purpose: anf-mobius.metta imports a Prolog
+;; helper by a working-directory-relative path, which does not resolve
+;; when the file is loaded from this sibling folder.
+
+!(import! &self ./shannon.metta)
 
 ;; Is the formula an exclusive disjunction?
 (= (anf-xor? $f)

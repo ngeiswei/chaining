@@ -17,8 +17,10 @@
 ;;
 ;; The BCF formula operations (bcf-abs, bcf-products, bcf-prefix,
 ;; bcf-absrel, bcf-merge, ...) come from the sibling bcf package.  The BCF
-;; module has no external imports, so it loads cleanly from this folder.
+;; module has no external imports of its own, so it loads cleanly from
+;; this folder.
 
+!(import! &self ./shannon.metta)
 !(import! &self ../bcf/bcf.metta)
 
 ;; The Brown combine for one split variable.
