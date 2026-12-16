@@ -15,7 +15,7 @@ whose inhabitants are exactly the `∧`, `∨`, `¬`-formulas that compute `f`. 
 ## Main definitions
 
 | Name | Type |
-|--- | --- |
+| --- | --- |
 | `MFF.Formula n` | `Type` — formulas over `n` variables: `var`, `top`, `bot`, `not`, `and`, `or` |
 | `MFF.Formula.eval a φ` | `Bool` — truth-table semantics under the assignment `a` |
 | `MFF.Formula.rename σ φ` | `Formula m` — reindex the variables along `σ : Fin n → Fin m` |
@@ -37,29 +37,98 @@ whose inhabitants are exactly the `∧`, `∨`, `¬`-formulas that compute `f`. 
 * `MFF.instDecidableFits` — `Fits f φ` is decidable, so small examples can be checked with
   `decide`/`#eval`.
 
+## Notation
+
+Enable the formula notation with
+
+```lean
+open scoped MFF
+```
+
+| Notation | Meaning |
+| --- | --- |
+| `⊤` | `Formula.top` (via a `Top` instance) |
+| `⊥` | `Formula.bot` (via a `Bot` instance) |
+| `¬φ` | `Formula.not φ` |
+| `φ ∧ ψ` | `Formula.and φ ψ` |
+| `φ ∨ ψ` | `Formula.or φ ψ` |
+
+The notation is *scoped*, so it does not leak into files that do not `open scoped MFF`.
+Because Lean disambiguates overloaded notation using the expected type, the usual `Prop`
+connectives keep working in the same file:
+
+```lean
+open MFF Formula
+open scoped MFF
+
+example (φ ψ : Formula 2) : Formula 2 := φ ∧ ¬ψ ∨ ψ   -- formula connectives
+example (p q : Prop) : Prop := p ∧ ¬q ∨ q             -- Prop connectives
+example (f : TruthTable 1) (φ ψ : Formula 1) : Prop := Fits f (φ ∧ ψ)  -- both, as needed
+```
+
+(The constructors keep their names, `Formula.and`, `Formula.or`, …. Lean only allows
+symbol names when quoted, e.g. `Formula.«∧»`, and such a name still has to be applied
+prefix-wise (`Formula.«∧» φ ψ`); notation is the standard way to write `φ ∧ ψ`.)
+
 ## Example
 
 ```lean
 import MFF
 
 open MFF Formula
+open scoped MFF
 
 def xorTable : TruthTable 2 := fun a => (a 0 && !a 1) || (!a 0 && a 1)
 
 -- hand-written witness
 def xorFormula : FittingFormula xorTable :=
-  ⟨.or (.and (.var 0) (.not (.var 1))) (.and (.not (.var 0)) (.var 1)), fun _ => rfl⟩
+  ⟨var 0 ∧ ¬var 1 ∨ ¬var 0 ∧ var 1, fun _ => rfl⟩
 
 -- machine-generated witness
 #eval (shannonFormula xorTable).val
 
 -- check a candidate
-#eval decide (Fits xorTable xorFormula.val)    -- true
-#eval decide (Fits xorTable (.and (.var 0) (.var 1)))  -- false
+#eval decide (Fits xorTable (var 0 ∧ ¬var 1 ∨ ¬var 0 ∧ var 1))  -- true
+#eval decide (Fits xorTable (var 0 ∧ var 1))                     -- false
 ```
 
 The axioms used by the main theorems are only `propext` and `Quot.sound`
 (check with `#print axioms MFF.nonempty_fittingFormula`).
+
+## Trying it out (new to Lean)
+
+There is a ready-made scratch file `Demo.lean` at the root of this project: open it,
+change things, and re-check it.
+
+### In a terminal
+
+```bash
+cd experimental/logic-synthesis/lean/MFF
+lake build                 # builds the library (Mathlib is already built here)
+lake env lean Demo.lean    # checks a file and prints the #eval output
+```
+
+`lake env lean <file>` is the important part: it checks `<file>` with the library's
+search path, so `import MFF` works. A bare `lean Demo.lean` does **not** know about `MFF`.
+
+`#eval e` must sit at the top level of a file (not inside a `by ...` proof) and prints the
+value of `e` while the file is checked. `#check e` prints a type; `#print axioms name`
+prints which axioms a theorem uses.
+
+Scratch files placed *outside* the `MFF/` folder (such as `Demo.lean`) are not part of the
+library, so `lake build` does not compile them — only `lake env lean` (or the editor) does.
+Files inside `MFF/` are compiled by `lake build`, and their `#eval`s run at build time.
+
+### In VS Code
+
+1. Install the “Lean 4” extension.
+2. Open the folder `experimental/logic-synthesis/lean/MFF` (the one containing
+   `lakefile.toml`), not a parent folder: the extension uses it to find the project.
+3. Open `Demo.lean`. After the project finishes building, results of `#eval`/`#check`
+   appear in the “Lean 4: Infoview” panel (Messages tab); errors/warnings appear in the
+   InfoView and the Problems panel.
+4. Edit and save: the file is re-checked automatically. Hovering a name shows its type;
+   `Ctrl+click`/`F12` jumps to its definition.
 
 ## Design notes
 

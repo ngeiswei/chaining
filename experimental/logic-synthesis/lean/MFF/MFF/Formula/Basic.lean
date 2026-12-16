@@ -6,6 +6,7 @@ Authors: MFF contributors
 module
 
 public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Order.Notation
 
 /-!
 # Boolean formulas and the truth tables they compute
@@ -122,6 +123,34 @@ def rename (σ : Fin n → Fin m) : Formula n → Formula m
   | or φ ψ ih₁ ih₂ => simp [rename, ih₁, ih₂]
 
 end Formula
+
+/-! ### Notation and constants
+
+`⊤` and `⊥` are available through the standard `Top`/`Bot` notation (which is why the
+instances below are registered), and `¬`, `∧`, `∨` are provided as scoped notation.
+The notation is *scoped*, so it only applies after `open scoped MFF`. Because Lean
+disambiguates overloaded notation using the expected type, the usual `Prop` connectives
+`¬`, `∧`, `∨` keep working in the same file, including inside statements such as
+`Fits f (φ ∧ ψ)` and `¬ Fits f φ`. -/
+
+instance {n : Nat} : Top (Formula n) := ⟨.top⟩
+
+instance {n : Nat} : Bot (Formula n) := ⟨.bot⟩
+
+section Notation
+
+open Formula
+
+/-- Negation: `¬φ` is `Formula.not φ`. -/
+scoped prefix:40 "¬" => Formula.not
+
+/-- Conjunction: `φ ∧ ψ` is `Formula.and φ ψ`. -/
+scoped infixr:35 " ∧ " => Formula.and
+
+/-- Disjunction: `φ ∨ ψ` is `Formula.or φ ψ`. -/
+scoped infixr:30 " ∨ " => Formula.or
+
+end Notation
 
 /-- A truth table on `n` Boolean variables: the Boolean function `f` it describes.
 
